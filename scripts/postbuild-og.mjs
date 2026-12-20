@@ -34,3 +34,19 @@ if (fs.existsSync(inviteSrc)) {
 } else {
   console.warn("[postbuild-og] 未找到 out/invite/opengraph-image,跳过邀请函分享卡")
 }
+
+// 守卫:og:image 必须是线上绝对 URL。metadataBase 兜底为 localhost:3000,
+// 微信/微博抓取 localhost 会直接失败 → 提醒部署平台配置 NEXT_PUBLIC_SITE_URL
+for (const file of ["index.html", "invite/index.html"]) {
+  const target = path.join(out, file)
+  if (!fs.existsSync(target)) continue
+  const html = fs.readFileSync(target, "utf8")
+  const m = html.match(/<meta property="og:image" content="([^"]+)"/)
+  if (m && m[1].includes("localhost")) {
+    console.warn(
+      `[postbuild-og] ⚠ ${file} 的 og:image 为本地地址(${m[1]})。\n` +
+      "  线上构建时请在部署平台设置环境变量 NEXT_PUBLIC_SITE_URL 为站点最终域名\n" +
+      "  (如 https://wedding.example.com),否则微信分享卡图片将抓取失败。"
+    )
+  }
+}
