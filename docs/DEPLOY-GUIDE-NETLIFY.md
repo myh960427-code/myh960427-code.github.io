@@ -10,7 +10,7 @@
 | 线上地址 | **`https://myh960427-wedding.netlify.app`**（永久链接，无过期） |
 | 邀请函 | `https://myh960427-wedding.netlify.app/invite/` |
 | 分享卡 | `/og.png`、`/invite-og.jpg`（公开可抓，微信分享卡片正常） |
-| 账号 | Netlify 账号「马宇航’s team」（GitHub 登录，邮箱 `myh960427@gmail.com`） |
+| 账号 | Netlify 账号「马宇航’s team」（GitHub 账号 `myh960427-code` 登录） |
 | 部署方式 | 本机一键 `npm run deploy:netlify`（CLI 登录态存系统用户目录，不入仓库） |
 | 控制台 | <https://app.netlify.com/projects/myh960427-wedding> |
 
