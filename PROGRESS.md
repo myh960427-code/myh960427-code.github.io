@@ -4,6 +4,33 @@
 
 ## 里程碑
 
+### 2026-12-20(晚) · Netlify 免费托管上线(微信可访问的永久链接)
+
+**① 改动(用户选 Netlify 免费方案)**
+
+- ✅ 新增 `netlify.toml`(构建命令 `npm run build`、发布目录 `out`;`NEXT_PUBLIC_SITE_URL` 不写死,本地构建注入)
+- ✅ 新增 `scripts/deploy-netlify.mjs` + `npm run deploy:netlify`(支持 `-- --skip-build`;站点域名写在脚本顶部 `SITE_URL`)
+- ✅ Netlify CLI 登录(浏览器授权)→ `sites:create --name myh960427-wedding` → Project ID `8a148819-2377-4ad2-8fa6-2aa98de50e0d`
+- ✅ `.gitignore` 增 `.netlify/`(CLI 自动写入;登录 Token 存 `%APPDATA%\netlify\Config\config.json`,永不进仓库)
+
+**② 验证(2026-12-20,curl + 微信 UA 模拟实测)**
+
+- ✅ 部署成功:Production URL **`https://myh960427-wedding.netlify.app`**(永久链接,无过期)
+- ✅ 公开访问(用户在 UI 关闭 SSO 锁定后):首页 200「见字如面」、`/invite/` 200「黄茹茹 & 马宇航 · 婚礼邀请函」、`og.png` 200 image/png(143KB)、`invite-og.jpg` 200 image/jpeg(85KB)
+- ✅ 微信 UA 模拟(390×844 + MicroMessenger UA):`/invite/` 正常渲染,标题/正文正确
+- ✅ 本机实测 Netlify 大陆连通性:大多数 0.3 秒内完成,偶发一次 TLS 握手 8.7 秒(境外托管固有波动)
+
+**③ 踩坑(编号接 40,勿回退)**
+
+- 41. **新注册 Netlify 账号站点默认 401「Login Redirect」**:站点与账号 `sso_login: true`(新账号风控),公开 API(`updateSite` 传 `sso_login:false`)改不掉 → UI 路径:Project configuration → General → Visitor access → Project visibility → Edit visibility → Public(团队默认锁定时先点 Customize this project's visibility)。改后 `sso_login` 变 false 立即生效
+- 42. **官方 npm 源下载 netlify-cli 极慢**(300 秒超时)→ 用户开 FlClash VPN 后秒级完成;以后网络操作卡住先告诉用户开 VPN,不要自行换镜像
+- 43. VS Code「Netlify for VS Code」扩展只能看部署状态、不能部署;部署须用官方 CLI(`netlify-cli`)
+
+**④ 交付**
+
+- 微信可分享链接:`https://myh960427-wedding.netlify.app`(主站)与 `…/invite/`(邀请函)
+- 新手册 `docs/DEPLOY-GUIDE-NETLIFY.md`;`docs/DEPLOY-GUIDE-EDGEONE.md` 顶部注明双通道关系(Netlify=当前分享主线,EdgeOne=备案后长期方案)
+
 ### 2026-12-20 · 部署上线:EdgeOne Makers 项目 wedding + 本地一键部署 `npm run deploy`
 
 **① 改动(用户:「你操控我的电脑直接做吧」)**
