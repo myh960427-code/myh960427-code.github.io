@@ -8,8 +8,9 @@ import "./globals.css"
    woff2 与 @font-face 规则在 app/fonts.css(见 .preview/vendor-fonts.mjs),
    --font-playfair / --font-noto-serif-sc 在 globals.css 的 :root 里。 */
 
-/* 部署时设置 NEXT_PUBLIC_SITE_URL(如 https://xxx.vercel.app),微信分享卡才能拿到绝对地址 */
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+/* 部署时设置 NEXT_PUBLIC_SITE_URL(如 https://wedding.example.com),微信分享卡才能拿到绝对地址。
+   用 || 而非 ??:CI 中未配置该变量时环境变量为空字符串,空串也要回退默认值而不是让 new URL("") 抛错 */
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
