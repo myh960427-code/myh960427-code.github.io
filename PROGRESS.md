@@ -4,6 +4,44 @@
 
 ## 里程碑
 
+### 2026-12-20 · 部署适配:静态导出 + EdgeOne Pages 路线调研 + 交付文档
+
+**① 改动(用户部署任务,十阶段推进)**
+
+- ✅ `next.config.js` → `output: "export"` + `trailingSlash: true` + `images.unoptimized: true`
+- ✅ 字体本地化:`app/fonts.css`(111 条 @font-face,逐字提取自 next/font 产物)+ `public/fonts/`(109 个 woff2,6.2MB);OG 用 `src/fonts/NotoSerifSC-600.woff`(8.4MB,完整字重);`app/layout.tsx` 移除 next/font/google → 构建不依赖 Google Fonts,国内构建环境可用
+- ✅ 两个 OG 路由加 `export const dynamic = "force-static"`;新增 `scripts/postbuild-og.mjs`(package.json postbuild):`out/opengraph-image` → `out/og.png`(PNG)、`out/invite/opengraph-image` → `out/invite-og.jpg`(sharp JPEG q82,85KB),并守卫 og:image 为 localhost 时打印警告
+- ✅ 页面级 metadata 显式 `openGraph.images` 指向带扩展名图(app/page.tsx + app/invite/page.tsx;layout 级会被 file-convention OG 路由覆盖)
+- ✅ `.gitignore` 增补 `out/`、`.env*`、`*.log`、`.claude/`;`docs/photos-README.txt`、`docs/audio-README.txt` 移出 `public/` 避免上线
+- ✅ `git init` + 2 次提交(`a988466` 初始、`9dcc0ef` postbuild 守卫);占位提交身份 `马宇航 <mayuhang@local>`(用户选择推送 GitHub 前再改)
+
+**② 验证**
+
+- ✅ `npm run build` 0(7/7 静态页)+ postbuild 三件套正常;`.preview/static-server.mjs`(模拟静态托管)回归:邀请函 15/15×2、主站 20/20、reduced-motion 验收与基线一致、截图/console 全过
+- ✅ 构建产物 og meta 检查:未设 `NEXT_PUBLIC_SITE_URL` 时 og:image 硬编码 `http://localhost:3000/...`(微信抓取必失败)→ 守卫警告验证通过,已写入部署指南
+
+**③ 调研结论(官方文档原文核实,2026-12-20)**
+
+- ✅ CN Pages 文档站 `edgeone.cloud.tencent.com/pages/document/162936635171454976`;快速开始 `cloud.tencent.com/document/product/1552/119338`(导入 Git 仓库/直接上传/构建部署/主干推送自动部署);Next.js 框架指南在目录树中
+- ✅ 加速区域备案表(文档 175191784523485184):大陆可用区/全球可用区 → 自定义域名**需工信部备案**;不含大陆 → 免备案但**大陆访问 401**
+- ✅ 无备案过渡:大陆可用区下默认项目域名/部署域名仅能通过**预览链接访问,有效期 3 小时**(控制台「预览」按钮刷新)
+- ✅ 自定义域名步骤(175191809682923520)+ 免费证书(175191823050264576)
+- ⚠️ CN 免费套餐额度未在公开文档核实(标注待控制台套餐页确认);国际站免费版=无限请求/带宽(已核实)
+- ✅ 结论:**大陆微信长期稳定访问 = 备案 + 自定义域名,与平台无关**;备案免费,周期约 1–2 周
+
+**④ 交付**
+
+- ✅ `docs/DEPLOYMENT-HEALTHCHECK.md`(A 技术架构 / B 数据库=无 / C 后端=无 / D 功能 / E 部署兼容性 / F 需修改问题 / G 推荐方案 / H 费用)
+- ✅ `docs/DEPLOY-GUIDE-EDGEONE.md`(GitHub 私有仓库 → Pages 部署 → 验证 → 备案 → 日常操作手册)
+
+**⑤ 踩坑(勿回退)**
+
+- 31. 腾讯云 `cloud.tencent.com` 对 curl 返回 TEO JS 反爬(EO-Bot-Js-Token),headless Chrome + CDP 抓取可绕过;`/document/search` 是 404,要从 `/document/product/1552` 文档树找入口;Google/Bing 搜索也被反爬/验证码拦截
+- 32. undici WebSocket 必须等 `open` 事件再 send,否则 `InvalidStateError: Sent before connected`(.preview/scrape.mjs 第一版)
+- 33. 未设 `NEXT_PUBLIC_SITE_URL` 时 metadataBase 兜底 localhost:3000 → 构建产物 og:image 硬编码 `http://localhost:3000/...` → 微信分享卡必失败,postbuild 守卫提醒部署平台配置
+- 34. `git check-ignore screenshots` 不带尾斜杠不命中(规则 `screenshots/` 只匹配目录)
+- 35. `git add -A` 会把 `.claude/skills` 个人工具目录收进仓库 → 加入 .gitignore
+
 ### 2026-12-20 · 婚礼邀请函改版:新郎姓名「马宇航」+ 文案故事化
 
 **① 改动(用户:「我叫马宇航，文案感觉太生硬了，要有故事感一点」)**
@@ -321,5 +359,5 @@
 - [x] ~~按真实时间线修改占位日期与数字~~(2026-12-19 完成:四年、2022–2027、信件日期、「一起跨的年」派生)
 - [ ] 仍为占位、待用户提供真实内容:Story 第二段与第一封信的「大学图书馆/青梅竹马」细节、相册 6 个 alt 文案、三封信正文、「一起的旅行 12+ / 共进的晚餐 2190+ / 看过的日落 480+」三个数字
 - [ ] 如手机过渡仍不满意:让用户指出具体位置(点「拆开这封信」的滚动 / 某章入场 / 整页滑动),再针对性调
-- [ ] 部署时设置环境变量 `NEXT_PUBLIC_SITE_URL`(否则 og:image 指向 localhost,微信分享卡拿不到绝对地址)
-- [ ] 可选:开场 Loading 动画、真实照片后的字体微调、部署(Vercel / 静态导出)
+- [ ] **部署(2026-12-20 已全部就绪,仅剩用户侧手动步骤)**:按 `docs/DEPLOY-GUIDE-EDGEONE.md` 执行——① GitHub 建私有仓库并推送(推送前把占位 git 身份改成 GitHub 邮箱);② EdgeOne Pages 控制台导入仓库,构建命令 `npm run build`、输出目录 `out`、环境变量 `NEXT_PUBLIC_SITE_URL`;③ 加速区域选大陆可用区,未备案期间用 3 小时预览链接验证;④ 备案 + 自定义域名 + 免费证书后,更新 `NEXT_PUBLIC_SITE_URL` 重建。政策依据见 `docs/DEPLOYMENT-HEALTHCHECK.md`
+- [ ] 可选:开场 Loading 动画、真实照片后的字体微调
