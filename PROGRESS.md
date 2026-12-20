@@ -1,0 +1,325 @@
+# 项目进度
+
+> 每个关键节点完成后更新本文档,并同步更新 Claude 项目记忆。
+
+## 里程碑
+
+### 2026-12-20 · 婚礼邀请函改版:新郎姓名「马宇航」+ 文案故事化
+
+**① 改动(用户:「我叫马宇航，文案感觉太生硬了，要有故事感一点」)**
+
+- ✅ 新郎姓名:`invite.groom = "马宇航"` → `groomPending = false`,封面/邀请辞落款/结尾落款「待补」标签消失;metadata title、`og:title`、OG 分享卡同步「黄茹茹 & 马宇航」;`ogCopy.chars` 改由 `bride + groomName` 派生
+- ✅ 文案由「标语式」改写为「故事式」:叙述者 = 新郎「我」,主线「从一顿饭,到一辈子」,前后呼应「等你」线索(我们等你一起吃 → 终点等你 → 换我们等你)
+  - 封面新增引子 `invitation.coverLine`:「从一顿饭开始的故事，今天想讲给你听。」
+  - 邀请辞 `invitation.lead` 固定 3 行 → 4 段:大年初六开车去她家吃饭 +「我们等你一起吃。」/「那顿饭，我记了很久。」/「我们婚期5月3号吧。」/「从一顿饭，到一辈子。」(末段古铜色);`formal[3]` → 「见证我们从一顿饭开始的以后」
+  - 这一路新增 `storySection { label, title: "这一路，都是些好日子", intro }`;7 节点全部扩写为带场景 + 原话的小故事(跨年/赛道/订婚·兰考/北京·异地/婚纱照/婚礼)
+  - 炭黑引言新增 `quote.context`「那天先送她回兰考，我再掉头回洛阳。这句话，我一直记得。」;引言改为用 `quote.text.split("，")` 在逗号处固定断行
+  - 相册新增 `gallerySection { label, title: "往后的日子，先拍给你看", tag }`(同时消除与 gallery-01 配文「把「以后」试穿了一下」重复)
+  - 结尾 `rsvp.title` → 「这一次，换我们等你。」;天数句「从 … 到 …」→「从 … 走到 …，是我们一起走过的第 1,675 天」
+  - `ogCopy.description` 改故事版:「从「我们等你一起吃」，到「我们婚期5月3号吧」。2027 年 5 月 3 日（星期一），黄茹茹与马宇航举行婚礼，诚邀您拨冗莅临。」
+- ✅ `app/invite/page.tsx` 跟随改为数据驱动(`lead.map`、`storySection`/`quote.context`/`gallerySection`),不再硬编码各区标题
+
+**② 验证**
+
+- ✅ `npm run lint` 0;`npm run build` 0(7/7 静态页);生产 `/invite` 200(「新郎姓名」0 处、「待补」0 处、待定仅 TIME/VENUE 2 项)、`/invite/opengraph-image` 200 `image/png` 1.03MB,目检显示「黄茹茹 & 马宇航」
+- ✅ 交互 `.preview/invite-interact.mjs` dev 15/15×2、生产 15/15×2(生产 `console issues: none`)
+- ✅ 截图目检:手机 390×844 6 段(`story-*`/`story2-*`)、桌面 1440×900 10 段(`story2-*`),`overflowX: false`、`hiddenZero: 0`;封面引子/4 段邀请辞/时间线/引言（桌面+手机）/相册标题/RSVP 新标题均正常
+- ✅ 文案仍守红线:带「」均为记忆清单 v0.2 已核对原话,未用敏感段,未新增编造事实
+
+**③ 踩坑**
+
+- 29. `.preview/invite-shot.mjs` 的手机参数是 `--mobile`(没有 `--desktop`);输出文件名为 `${prefix}${mobile ? "m" : "d"}-NN-y….png`
+- 30. 桌面宽屏下引言 `<br className="md:hidden" />` 会自然折成「…最美的 / 样子。」孤行 → 改为在逗号处无条件 `<br />`(`quote.text.split("，")` 取两段)
+
+### 2026-12-20 · 婚礼邀请函 `/invite`(26 张精修婚纱照 + 记忆文案)
+
+**① 素材与选片**
+
+- ✅ 用户放入 `materials/06-婚纱照/` 26 张精修 jpg(6–22MB,仅本地);`.preview/wedding-thumbs/` 生成 900px 缩略图 + 3 张索引图 `_sheet-1/2/3.jpg` 逐张过目
+- ✅ sharp 0.35.6(`.rotate()` 按 EXIF 转向 → resize → mozjpeg)输出 12 张网页用图到 `public/photos/wedding/`(共 2.08MB):`hero.jpg`(DSC02742 拱门吻手 1600×2399)、`gallery-01`(DSC02675 逆光近景)、`02`(DSC02565 灰底近景)、`03`(DSC02541 灰底全身)、`04`(DSC02769 复古车雪山 1600×2399)、`05`(DSC02658 蛋糕组)、`06`(DSC02727 抱起)、`07`(DSC02755 白色教堂)、`08`(DSC02814 黑伞车)、`09`(DSC02674 窗前牵手)、`10`(DSC02533 红底横图 1200×800,结尾彩蛋)、`11`(DSC02669 奶油帘举花);另 `og.jpg`(从 hero.jpg extract `top=760` 1600×840 → 1200×630,脸在上、下方留给文字)
+- ✅ 画廊顺序:01 full「把「以后」试穿了一下」→ 02/03 half → 04 full「下一站，婚礼」→ 05/06 half → 07 full「白色的门前，白色的我们」→ 08/11 half → 09 full「光落下来的时候，你在」;红底 gallery-10 单独做结尾彩蛋「P.S. 红底的这一张，是官方预告」
+
+**② 页面(独立路由 `/invite`,不动求婚主站;`app/invite/page.tsx` server component)**
+
+- 7 段:① 封面(hero 满屏 + kenburns,顶部「WEDDING INVITATION / 婚礼邀请函」,底部「谨定于 二〇二七年五月三日 / 黄茹茹 & 新郎姓名[待补] / 2027.05.03 / 星期一 · MONDAY」)→ ② 邀请辞(INVITATION:「从「我们等你一起吃」，/ 到「我们婚期5月3号吧」。/ 从一顿饭，到一辈子。」+ 正式邀请辞 + 落款)→ ③ 婚礼信息(THE DAY 大字日期 + DATE/TIME/VENUE 三栏,时间/场地「敬请期待」+ 待定 + InviteCountdown 实时「距离婚礼还有 134 天 | 相识第 1,541 天」+「在一起的第 1,675 天」)→ ④ 这一路(OUR STORY 时间线 7 节点:初见/跨年/赛道/订婚·兰考/北京·异地/婚纱照/婚礼高亮)→ ⑤ 炭黑引言(「一望无际的大平原，可以看到夕阳最美的样子。」)→ ⑥ 婚纱照相册(10 张错落网格 full/half + 灯箱)→ ⑦ 结尾(SEE YOU THERE + InviteRsvp「好，我会来」→「那就 5 月 3 日见」+ 红底彩蛋图 + 落款 + footer)
+- 配色取自婚纱照:奶油底 `#faf6ef` / 深米 `#f2ebde` / 墨 `#221e1a` / 古铜 `#8a6a3e` / 灰棕 `#6b6152` / 炭黑区块 `#1c1814`;字体沿用既有 `font-display`(Playfair)+ `font-display-cn`(Noto Serif SC)
+- 新增:`app/invite/page.tsx`、`app/invite/opengraph-image.tsx`、`src/data/invite.ts`(唯一数据源,与 site.ts 独立)、`src/components/invite/InviteCountdown.tsx`、`InviteGallery.tsx`(灯箱复用 `useDialogFocus`,方向键/左右钮/点空白关闭/序号)、`InviteRsvp.tsx`(纯页面内互动,不收集数据);`app/globals.css` 末尾追加 `.invite-root` 变量 + `html:has(.invite-root)` 强制奶油底 + `.inv-label`;`Reveal` 新增 `mode="mount"`(首屏用,见踩坑 21);`next.config.js` 加 `devIndicators: false`
+- 文案按记忆生成(用户授权),带「」均为 `materials/_生成稿_记忆清单.md` v0.2 已核对原话;婚期 2027-05-03(5/14 她「我们婚期5月3号吧」)= 星期一;敏感段未用;2027-05-03 距相识(2022-10-01)1,675 天
+- **占位(待用户补,改 `src/data/invite.ts`)**:`invite.groom` 留空 → 显示「新郎姓名」+ `DraftTag 待补`(聊天记录里没有新郎姓名);婚礼时间/场地未定 → 两栏「敬请期待」+ `DraftTag 待定`;`invite.timeNote / venueNote` 为副文案
+- 分享卡 `app/invite/opengraph-image.tsx`:1200×630,`og.jpg` 底图 + 底部压暗渐层 + 细奶油框 + 「WEDDING INVITATION / 黄茹茹 & 新郎姓名 / 2027.05.03 · 星期一」;Noto Serif SC 600 TTF 子集(`ogCopy.chars` + `&`)失败降级;metadata title「黄茹茹 & 新郎姓名 · 婚礼邀请函」
+
+**③ 验证(全部实际执行)**
+
+- ✅ `npm run lint` 0;`npm run build` 0(7/7 静态页,含 `/invite`、`/invite/opengraph-image`,无警告);`npm run start` 复验 `/invite` 200、`/invite/opengraph-image` 200 `image/png` 1.03MB、`/` 200
+- ✅ 新增 `.preview/invite-shot.mjs`(CDP:手机/桌面/`--theme=dark`/`--reduced`/分段截长页/采 console):手机 390×844 6 段、桌面 1440×900 9 段;系统深色下 `html` 带 `dark` 类但 `bodyBg/inviteBg` 仍 `rgb(250, 246, 239)`;全部 `overflowX: false`、`hiddenZero: 0`;dev 唯一 console 是 `captureBeyondViewport` 长图导致的 LCP 提示,生产 `console issues: none`
+- ✅ 新增 `.preview/invite-interact.mjs`(CDP 真实按键):桌面 15/15、手机 15/15、生产复测 15/15 —— 灯箱打开/焦点移到关闭钮/点大图不关/ArrowRight→02/10/ArrowLeft 循环到 10/10/Tab 7 次不逃出/Esc 关且焦点还原/点空白关;RSVP→「那就 5 月 3 日见」+ 禁用 + 心形填充 + aria-live「说好了，不见不散。」
+- ✅ 目检截图:封面/邀请辞/信息卡/这一路/炭黑引言/相册/结尾+页脚(手机+桌面)、OG 分享卡 1200×630 通过
+
+**④ 踩坑(勿回退)**
+
+- 20. **Satori(`next/og`)不支持 `inset` 简写**:绝对定位 div 写 `inset: 0` 会塌成 0×0(暗色渐层消失、白字压亮图不可读);必须写全 `top/left/width/height`(或 top/left/right/bottom)。`<img>` 的 `objectPosition` 也不要依赖:直接裁好固定尺寸底图 `og.jpg`
+- 21. `Reveal` 默认 `whileInView` + `viewportOnce.margin = "-80px"`:位于视口顶部 80px 内的元素永远不触发(邀请函封面顶部眉题首版不可见)→ 首屏改用 `mode="mount"`(`initial="hidden" animate="visible"`)
+- 22. 邀请函固定浅色:`.invite-root` 覆盖 `--gold-ink: 30 62% 30%` + `color-scheme: light` + `html:has(.invite-root), html:has(.invite-root) body { background-color: #faf6ef }`,否则系统深色下 next-themes 给 `<html>` 加 `dark`、DraftTag 等变色
+- 23. Tailwind `duration-[900ms]` 报 ambiguous → 用标准类 `duration-1000`
+- 24. `next.config.js` 的 `devIndicators: false`:隐藏 dev 左下角「N」悬浮标(截图/真机预览干净,错误提示仍显示)
+- 25. **Windows 下 TaskStop 停 `npm run dev` / `npm run start` 后 node 子进程仍占 3000**(`next start` 报 `EADDRINUSE`)→ `netstat -ano | grep :3000` 找 PID → `taskkill //PID <pid> //F`
+- 26. 面向用户的中文文案统一全角标点(首版配文/RSVP/OG 描述混入半角逗号,已改);中文注释沿用项目半角标点风格
+- 27. 封面 `hero.jpg` 是竖图:`object-[58%_50%] md:object-[58%_62%]`;OG 底图裁切时 `extract.top` 越小画面内容越往下(想要脸上移要调大 top)
+- 28. 手机端页脚/天数句用 `br.sm:hidden` + `span.block sm:inline` 分两行,避免「MONDAY」「1,675 天」单独掉行
+
+### 2026-12-20 · Love Story 2.0:三 Skill 接入 + PRD V2 + P0 三模块 + P1 音乐接口 + 质量门禁
+
+**① 三个公开 Skill(项目级 `.claude/skills/`,不改全局配置、不覆盖已有 skill)**
+
+- ✅ **UI UX Pro Max 2.15.0**(nextlevelbuilder/ui-ux-pro-max-skill,MIT):只采纳可访问性/交互规则;其自动婚庆配色(粉 #DB2777)+ Great Vibes 手写体不采纳。已通过 Skill 工具调用验证
+- ✅ **Frontend Design**(anthropics/skills `skills/frontend-design`,Apache-2.0):反模板化审查(眉题、统一 fadeUp、卡片化)。已通过 Skill 工具调用验证
+- ✅ **Addy Osmani Agent Skills**(addyosmani/agent-skills,26 个,MIT,许可证 `ADDY_AGENT_SKILLS_LICENSE.txt`):`code-review-and-quality` 本次实际调用并完成审查闭环;其余按需使用
+- 下载仓库放在独立目录 `.preview/skill-src/`(已忽略),未执行其中脚本;另有项目自有 `wedding-content-pipeline`
+
+**② 文档**
+
+- ✅ 新增 `docs/PRD_V2.md`(产品需求 V2.0,含对原方案 8 点审查)、`docs/DESIGN_SYSTEM.md`(v2.0)、`DEVELOPMENT_PLAN.md`(两天计划 P0/P1/P2)、`docs/ACCEPTANCE.md`(模块验收实测记录)、`PROJECT_STATUS.md`、`README.md`
+
+**③ P0 模块(M1/M2/M3,均验收通过)**
+
+- ✅ **M1 叙事主线**:`sections`/`eyebrowOf` 章节序列(其一…其五 + 终章)统一导航/圆点/眉题;`StorySection` 重写「起笔」(行遮罩上浮 + 首字下沉 + 冲印照片 clip-path 擦除,删被遮挡的「04」水印);`TimelineSection` 改「年轮」(年份即版面,真实节点金渐变实心、占位节点空心描边 + `示例 · 待补全`;桌面 260vh 滚动驱动横移,移动/SSR/reduced 纵向金线);新增 `<DraftTag>` 与数据层 `placeholder` 约定(`src/components/ui/draft-tag.tsx`)
+- ✅ **M2 朝夕**:`DataSection` 去 5 张卡片墙改编辑式数字账页(实时相恋天数 1,541 为主角 + 四个数字 + 纪念日区块);新增 `src/lib/dates.ts` 纯函数(本地日历日)与 `anniversaries`(相识纪念日每年、求婚日一次性、「下一个纪念日」倒数);`node .preview/test-dates.mjs` 22 项通过
+- ✅ **M3 信笺 + 相册 + 求婚打磨**:`LetterSection` 信纸化(纸面、横线感、称呼/正文/落款、蜡封,去玻璃卡片);`AlbumSection` 占位标签(网格 + 灯箱图注);`ProposalSection` 去 emoji、撒娇按钮逐次升级停在最后一句(不绕回)、祝贺层 Esc/焦点闭环;新增 `src/hooks/use-dialog-focus.ts`(焦点移入、Tab 循环、Esc、还原);`SectionDots` 点击区 24×24 且圆点对比度 ≥ 3:1;`Navbar` 锚点 28px 高
+- ✅ **P1 音乐接口**:新增 `src/components/layout/MusicToggle.tsx`(顶栏右侧、主题切换左边 40×40 圆钮,`<audio loop preload="none">`,不自动播放)+ `site.ts` 的 `music` 配置 + `public/audio/README.txt`;**未配置曲目不渲染按钮**(未配置 1/1;临时 WAV 配置态 7/7,测后已删 WAV 并还原)
+
+**④ QA 与 Code Review(全部实际执行)**
+
+- ✅ `npm run lint` exit 0;`npm run build` exit 0(5/5 静态页,无警告)
+- ✅ `interact.test: 20/20 通过`(dev 与 `npm run start` 生产构建各一次,`console issues: none`)
+- ✅ 对比度 `contrast.test: 38/38 达到阈值`(唯一 INFO:浅色顶栏滚动进度条 `bg-gold-fill` 1.57/2.02/3.46,装饰性,已文档化豁免)
+- ✅ CDP 截图矩阵:1440×900 浅/深、390×844 浅/深、375×667 浅、reduced(dev + 生产最终复测)、灯箱桌面/移动、祝贺层桌面/移动;全部 `overflowX: false`,除 dev reduced 的 framer 自身 warnOnce 外 `console issues: none`
+- ✅ reduced 生产实测:`revealTotal: 20, revealNotFinal: 0`、`timelineH: 1368`(纵向时间轴)
+- ✅ 时间轴末列三档视口(1440×900 / 768×1024 / 1024×768)滚到进度 1:`lastVisible: true, gapRight: 96, overflowX: false`
+- ✅ **Code Review 修复**:① Critical:reduced 水合不一致(framer `useReducedMotion` 客户端首帧读 matchMedia)→ 新增 `src/hooks/use-reduced-motion.ts` 的 `usePrefersReducedMotion()`(首屏两端 false,挂载后同步),替换 Hero / ProposalSection / TimelineSection / DataSection / Parallax 中的 `useReducedMotion`;② Required:灯箱占位图塌缩成 197×44 小胶囊 → `AlbumSection` 改固定 4:5 画框 + `Photo fill object-contain`(实测占位 544×680 桌面 / 343×429 移动,并用临时 1200×900 测试 JPEG 验证真实图路径,测后已删);③ Required:`TimelineDesktop` 的 `maxX` 只量一次 → 改 `ResizeObserver` 同时观察轨道与视口;④ Nit:`ProposalSection` 过时注释「绕回第一句」改为「停在最后一句」
+- 记录未改:弹层未锁背景滚动(Optional)、`togetherYears` 用 UTC 解析 vs `dates.ts` 本地日历日(Nit,结果一致)、浅色进度条对比(FYI)
+
+**⑤ 踩坑(勿回退)**
+
+- **Next 16 dev 图片缓存**:Turbopack 将优化后图片持久化在 `.next/dev/cache/images/`;删除/替换 `public/photos/*.jpg` 后 dev 仍可能返回旧图(占位不降级、控制台出现 LCP `loading="eager"` 提示)。处理:停 dev → 删 `.next/dev/cache/images` → 重启 dev
+- 不要用 framer `useReducedMotion()` 影响首帧渲染结果,统一 `usePrefersReducedMotion()`;`[data-reveal]` 与 globals.css 的 reduced 兜底规则不要删
+- 灯箱 `Photo` 不要用 `w-auto`(占位 fallback 没有固有尺寸会塌缩);固定 4:5 画框 + `fill`
+- 音乐按钮最初做成 fixed 右下角会压住 Hero 落款 → 已移入顶栏右侧
+
+⏳ 待用户:照片/主视觉/音乐曲目;起笔两段正文、2023–2026 年轮、三封信正文、三个占位数字、相册配文;初稿 v0.2 待挑选(订婚/婚期/生日等未确认线索不上线);真机 iPhone 复测;部署时设 `NEXT_PUBLIC_SITE_URL`
+
+### 2026-12-19 · 聊天记录补全至 2025-12-24(26,046 条)+ 初稿 v0.2
+
+- ✅ **根因**:weflow-cli 的 `dbKeyMap` 是 05:46 `init` 时扫描的,而 `message_1.db` 是 05:54 手机首次迁移时新建的分片,其 16 字节头盐不在 `dbKeyMap` → `nt_decrypt.connect_message_shards_detailed` 对该分片返回 `KEY_REJECTED` 并被静默跳过(旧导出因此只有 `message_0.db` 的 14,981 条)。用户提供的电脑微信截图确认 2025-12-24 07:56「起床了么宝贝。」在电脑上可见
+- ✅ **修复**:重跑 `weflow-cli dbkey --scan --save --json`(内存扫描约 50 秒,无需管理员;`dbKeyMap` 补入新分片)→ `connect_message_shards_detailed` 的 opened = `['message_0.db','message_1.db']`、failures = `[]` → 重新 `weflow-cli export wxid_ws8jc6m9fgug22 json/txt -o "D:/WEDDING/materials/03-聊天记录" --non-interactive --json`
+- ✅ **导出结果**:`materials/03-聊天记录/wxid_ws8jc6m9fgug22_messages.{json,txt}` **26,046 条**(json 8,696,679 字节 / txt 1,550,879 字节),覆盖 **2025-12-24 07:56 → 2026-12-19 09:55**(跨度 361 天,357 天有消息,日均约 72 条);分片:`message_0.db` 14,981 条(2026-05-13 14:16 → 2026-12-19 09:55)+ `message_1.db` 11,065 条(2025-12-24 07:56 → 2026-05-13 11:56);旧导出(14,980 条)备份在 `.preview/old-export/`
+- ✅ **全量画像**:文字 21,801(她 12,622 均 7.5 字 / 我 9,179 均 9.5 字);「宝贝」3,304 条;图片 1,963 / 语音 372 / 视频 143 / 表情 369 / 引用 310 / 位置 37 / 转账 40 / 红包 3;新段 2025-12-24 → 2026-05-12 共 11,017 条(137 天有消息)
+- ✅ **初稿 `materials/_生成稿_记忆清单.md` 更新为 v0.2**(仅聊天记录版):新增 2025-12 → 2026-05 段大事记候选 A1–A21(2025-12-24 第一条消息、跨年迎新跑、春节自驾回河南/初六去她家、3/8 与 3/15 半马、3/28「人生首野」徽州古城越野赛、3/30 受伤去急诊、清明挑金饰、4/22 定婚期「明年51」、4/27–4/30 订婚准备、**5/1–5/2 兰考订婚**「圆满结束！」「真是幸福的一天！」、5/6 新工作起步、5/9–5/12 婚礼筹备);金句库新增 26 条(新增段 100 条引文已用脚本逐字核对 JSON,仅「Mayte美汀婚礼企划」为聊天记录标题,在 `parsedContent` 命中);第三封信补「起床了么宝贝。」「在终点等你」「你一直在等我」等;数据卡换成全量数字;原 #1 婚期行补「4/22 起意」
+- ✅ **敏感段整体排除,不进任何文案**:新增 12-29 上午、3-10、3-19–3-21、3-27 凌晨、4-7 下午、4-10–4-16 劳动纠纷、4-12 晚、4-30–5-1 凌晨、5-9–5-12 同事离职/岗位变动等;4/23 她「宝贝 唱这首向我求婚」(她区分「订婚仪式」和「求婚仪式」)只记为初稿 ⚠️ 线索待用户确认
+- 隐私:密钥/口令未写入任何文件;`.preview/old-export/` 与 `materials/` 均在 `.gitignore` / `.vercelignore` 排除范围
+- ⏳ 待用户:审阅初稿 v0.2(A1–A21 选哪些进网站、订婚/婚期是否公开写、4/23 求婚梗要不要回应);2022-10 → 2025-12 仍无数据,初遇/相知/相伴/同行需手填
+
+**踩坑(勿回退)**:
+
+- 微信新建/重建分片(如手机迁移后出现 `message_1.db`)后,必须重新运行 `weflow-cli dbkey --scan --save --json` 补 `dbKeyMap`;否则 `connect_message_shards_detailed` 会把该分片 `KEY_REJECTED` 静默放进 failures,导出「看起来成功」但缺一整段历史
+- 判断导出是否完整不能只看条数/最早时间:用 `connect_message_shards_detailed(...)` 检查 `failures` 是否为空,或 `weflow-cli messages -s 0 -e <已知最早ts>` 是否为空
+- `weflow-cli messages --from/--to` 的 `--to` 含当天:按 `--to 2026-05-13` 导出的 37 条全是 5-13 当天,不能据此判断旧数据不在
+- 排查时打印配置只取需要的字段,绝不打印 `ntKey`/口令/派生密钥;本次诊断脚本只输出分片文件名、条数、时间范围和失败原因
+
+### 2026-12-19 · 重新导出聊天记录(已过时,见上一条已解决)
+
+- ✅ 10:42 重新导出 `materials/03-聊天记录/wxid_ws8jc6m9fgug22_messages.{json,txt}`:**14,981 条**(较上次 +1,为 12-19 09:55 新消息),最新 2026-12-19 09:55,**最早仍是 2026-05-13 14:16**
+- ⚠️ 10:38 左右电脑微信出现过一次迁移痕迹(`Backup/myh960427/roam_device_info.dat` 10:38:28、`temp/phone/migration.db` 10:39:50),但 10:39:50 后迁移状态库不再变化,`message_0.db`/`message_1.db`(weflow-cli `discover_message_shards` 会合并全部 `message_*.db` 分片,排除 `message_fts`/`message_resource`/`biz_message`/`media`)里没有 2026-05-13 之前的消息;`weflow-cli messages -s 0 -e <2026-05-13 00:00>` 为空;按 `--from 2025-12-01 --to 2026-05-13` 导出的 37 条全是 2026-05-13 当天(`--to` 含当天,不是旧数据)→ 迁移可能未完成/被中断,或手机端最早只到 2026-05-13
+- 旧导出备份在 `.preview/old-export/`(已排除,不进构建)
+- ⏳ 待用户:确认手机迁移是否显示「迁移完成」;若未完成,重新迁移后再导出
+
+### 2026-12-19 · 聊天记录初稿 v0.1 + 全面检查 + 复盘 + 项目 skill
+
+**① 聊天记录导出完成 → 初稿**
+
+- ✅ 导出文件:`materials/03-聊天记录/wxid_ws8jc6m9fgug22_messages.{json,txt}`,**14,980 条**,覆盖 **2026-05-13 14:16 → 2026-12-19 01:08**(220 天,日均约 68 条);2026-05-13 之前无任何记录(⚠️ 待用户核对手机里最早能翻到哪天)
+- ✅ 新建 `materials/_生成稿_记忆清单.md` v0.1(仅聊天记录版):0 数据画像 / 1 关系线 / 2 2026 大事记候选 12 条 / 3 金句库 18 条(逐字核对原文)/ 4 三封信素材(第一、二封 🔲 缺 2022–2025 数据)/ 5 相册配文候选(等照片)/ 6 Hero P.S. 候选 6 条 / 7 可换真实数字 / 8 待确认清单;每条标 `✅ 原文 / ⚠️ 待确认 / 🔲 缺素材`
+- ✅ **8/31 争执(291 条,婚期/彩礼/工作)整体排除**,不进任何文案;2022–2026.5 缺失段不编造
+- 隐私:`materials/`(含聊天导出与初稿)只在本地,`.gitignore` / `.vercelignore` 已排除;密钥/口令未写入任何文件
+
+**② 全面检查(2026-12-19 06:10 左右)**
+
+- ✅ `npm run lint`(`tsc --noEmit`)通过
+- ✅ `npm run build` 干净通过:Compiled + TypeScript + 5/5 static pages,无警告(先 TaskStop 停 dev → build → 重新后台 `npm run dev`,端口 3000,`curl` 200)
+- ✅ `.gitignore`(node_modules/.next/tsconfig.tsbuildinfo/.preview/screenshots/materials)、`.vercelignore`(materials/.preview/screenshots)齐全;根目录无临时脚本残留;`public/photos/` 仅 `README.txt`(占位待照片);`materials/01-主视觉`、`02-相册与故事照片`、`04-音乐` 仍为空
+- 非 git 仓库,无需提交
+
+**③ 项目级 skill**
+
+- ✅ 新建 `.claude/skills/wedding-content-pipeline/SKILL.md` + `references/chat-analysis.md`:固化「素材 → 初稿 → 落进 site.ts → 验证 → 更新 PROGRESS/记忆」全流程,含隐私红线、weflow-cli 速查、node 聊天分析脚本、沟通约定(编号回执、单字歧义先核实、不静默改写)
+- 触发:会话里说「整理素材 / 更新记忆清单 / 把文案落进网站 / 导出聊天记录」等,或直接 `/wedding-content-pipeline`
+
+**④ 复盘:使用习惯 3 点建议 + 3 个待改进**
+
+- 建议(给用户):① 回执用编号短语并带结果(如「1 迁移好了」),别只回单字;② 反馈问题给具体位置(哪章/哪个动作/哪台设备),别用「粗检」「基本正常」这类粗粒度;③ 素材(照片/文案/内部梗)先集中放进 `materials/`,再让我统一产出,避免先写占位后返工
+- 缺点(我自己待改进):① 单字「1」靠重新探测数据猜进展,浪费轮次 → 已写入 skill:有歧义先核实再行动,并在提问时列出编号清单;② 用户说「基本正常」时我没有立刻追问具体观感 → 以后主动给「设备 × 章节 × 动作」的检查表让用户对勾;③ 早期在素材未到位时就写了不少占位文案 → 初稿机制已补上,后续占位内容一律标 🔲 并在初稿统一管理
+
+### 2026-12-19 · 过渡顺滑度优化 + 占位内容对齐真实时间线
+
+**① 过渡观感优化(用户反馈「不完全平滑、有点快且卡顿」)**
+
+- ✅ 滚动入场(`src/lib/motion.ts`):新增 `EASE_SOFT = [0.25,0.46,0.45,0.94]`(easeOutQuad,起步不冲);`fadeUp` y 32→28、时长 0.9→1.1s,`fadeIn` 1.0s,`scaleIn` 1.05s
+- ✅ Hero 入场:`rise()` 与眉题线、P.S. 统一改用 EASE_SOFT 并略放长(标题 1.0s / 副标题 0.9s / 徽章 0.8s / CTA 0.9s / 落款·提示 0.7s);Proposal 的 whileInView 入场同样换 EASE_SOFT 并加长(戒指 1.25s 等)
+- ✅ CTA「拆开这封信」平滑滚动(`Hero.smoothScrollTo`):700ms easeOutExpo(前 20% 时间走完约 3/4 行程,显得冲)→ **1100ms easeInOutCubic**;新增 wheel / touchstart 立即中止并交还滚动控制权;减少动态仍直接跳
+- ✅ 手机性能(治卡顿):
+  - `globals.css` `@media (max-width:767px)`:`.glass-card, .card` 关闭 backdrop-filter、背景改 `hsl(var(--card)/0.86)`;`.paper-grain, .dark .paper-grain` 关闭 mix-blend-mode(改 normal)
+  - `SparkleField`:去掉每个星点的 `filter: blur(0.5px)`(18–28 个滤镜层)
+  - `Parallax`:仅桌面(≥768px)启用视差,移动端与 SSR 静态渲染
+- ✅ 桌面端保留玻璃模糊、混合模式与视差(CDP 1280×800 实测:card backdrop `blur(24px)`、grain `soft-light`、视差 transform 生效、无报错)
+
+**② 按真实时间线修改占位内容(用户授权「按照真实的时间可以修改了」)**
+
+- ✅ `site.ts` 新增派生:`togetherYears`(2022-10-01 → 2027-03-10 = 4)、`cnNumber`、`togetherYearsCn`(「四」)
+- ✅ Story:标题「四年 相伴」(派生);第一段「十年」→「四年」;StorySection 水印 `10`→`04`(派生)、图注「2014 · 图书馆初遇」→「2022 · 图书馆初遇」(取 anniversary 年份)
+- ✅ Timeline:改为 6 个节点 2022 初遇(10 月 1 日)→ 2023 相知 → 2024 相伴(两周年)→ 2025 同行 → 2026 相守(第四个年头)→ 2027 求婚(3 月 10 日);章节标题「十年,五个瞬间」→ 派生「四年,六个瞬间」(桌面+移动两处)
+- ✅ Data:标题「十年,换算成…」→ 派生「四年,换算成每一个数字」;`loveStats[0]`「相伴的日子 3650+」与大卡实时天数重复且矛盾 → 换成「一起跨的年 5 次」(2023–2027 五个元旦,派生自真实日期);旅行 12+ / 晚餐 2190+ / 日落 480+ 暂保留占位
+- ✅ Letters:日期 2014 年 9 月 / 2016 年 3 月 / 2024 年 12 月 → 2022 年 10 月 / 2024 年 10 月 / `proposalMonthText`(2027 年 3 月)
+- ⚠️ 仍为占位、未改(已告知用户):Story 第二段「大学图书馆/青梅竹马」细节、相册 6 个 alt、三封信正文、「旅行/晚餐/日落」三个数字
+
+**验证**:
+
+- ✅ `npm run lint`、`npm run build` 通过
+- ✅ CDP 模拟手机 440×956:文案全部正确(四年 相伴 / 04 / 四年,六个瞬间 / 2022–2027 / 5次 一起跨的年 / 2022 年 10 月 / 2024 年 10 月 / 2027 年 3 月);卡片 backdropFilter=none + bg `rgba(31,26,20,0.86)`、grain normal;console 0 错误
+- ✅ CTA 点击采样:0ms:0 → 103ms:3 → 253ms:45 → 387ms:162 → 落点 956(= #story 顶部),符合 easeInOutCubic
+- ✅ 桌面 1280×800:视差生效、时间轴桌面版;相册截图目检正常
+
+**踩坑(勿回退)**:
+
+- Tailwind `@apply glass-card` 会把声明内联进 `.card`,移动端覆盖必须同时写 `.glass-card, .card`
+- `.dark .paper-grain` 在源文件里位于后面,移动端覆盖必须放在它之后才生效
+- 章节标题里「十年」的「年」字要保留:写 `{togetherYearsCn}年,` 而不是 `{togetherYearsCn},`
+- `EASE_SOFT` 用于滚动入场,Hero 弹层/YesOverlay 仍用 `EASE`;改回 expo 会让入场重新变「冲」
+
+### 2026-12-19 · 手机端真机修复:Next 16 dev 跨源拦截 + 时间轴 SSR 默认移动端
+
+**现象**:iPhone 17 Pro Max 深色 Safari 通过 `http://192.168.0.102:3000` 访问,电脑正常、手机「页面根本不行」——Hero 只有光晕星尘无文字、时间轴停在桌面横向卡片且不横移、其余章节只剩装饰层。
+
+**根因**:Next 16 开发模式默认拦截非 localhost 来源的 `/_next` 资源(JS / HMR),dev 日志:`⚠ Blocked cross-origin request to Next.js dev resource /_next/hmr from "192.168.0.102"` → 手机拿不到 JS、不水合,页面停在未水合的 SSR 状态所有 `initial opacity:0` 的入场元素都不可见;同时 TimelineSection SSR 默认渲染桌面版。
+
+**修复**:
+
+- ✅ `next.config.js` 新增 `allowedDevOrigins: ["192.168.0.102", "192.168.0.*"]`(只匹配 hostname,不含协议/端口;`*` 恰好一层 label;仅影响 dev,不影响生产构建;改完必须重启 dev server)
+- ✅ `TimelineSection.tsx` 改为 `if (isDesktop !== true) return <TimelineMobile />`(SSR 默认移动版,挂载确认是桌面断点后才切横向滚动版)
+- ✅ `SparkleField.tsx` 随机值统一 `round2` 取整,消除 dev 水合精度警告(服务端 `58.2466%` vs 客户端 `58.24662338181952%`)
+
+**验证**(无头 Edge CDP 模拟移动设备,经局域网 IP `http://192.168.0.102:3000`):
+
+- ✅ 440×956 与 375×667:HTTP 200、无 blocked 跨源、HMR connected、console 0 错误
+- ✅ Hero:`innerWidth 440 / docScrollWidth 440` 无横向溢出;副标题两行;眉题/标题/副标题/两枚徽章/CTA/落款/滚动提示全部在一屏内
+- ✅ 六章逐章滚动截图目检:全部水合(stillHidden 0),时间轴为移动纵向版,相册/数据/信/求婚舞台排版正常
+- ✅ `npm run lint`、`npm run build` 再次通过
+
+**踩坑(勿回退)**:
+
+- 手机通过局域网 IP 真机预览 dev 必须配 `allowedDevOrigins` 并重启 dev server;换了局域网网段要改这里
+- 无头 Edge 桌面模式 `--window-size=440,956` 受 Chromium 最小窗口宽(~500px)影响,量不准移动布局(会误判「被裁切/元素缺失」)→ 用 CDP `Emulation.setDeviceMetricsOverride { mobile: true }` 并等入场动画播完再截图
+- 入场动画依赖客户端 JS:JS 被拦时整页看起来像「坏了」,先查 dev 日志的 Blocked cross-origin 与浏览器 console
+
+### 2026-12-19 · 实施阶段 2a + 2b:全站 Design System 落地 + Hero 重构(已写代码)
+
+**用户提供真实数据并确认全部 4 个 UI 细节**:昵称「茹茹」、相识日 `2022-10-01`、求婚日 `2027-03-10`。
+
+**2a 全站统一改造(完成)**:
+
+- ✅ `app/globals.css` + `tailwind.config.js` 新 token 体系:填充金 `primary` / 文字金 `gold-ink` / 固定深色 `noir-*` 子色板 / 金色渐变 `--gradient-gold-fill`、`--gradient-gold-text`(浅色压深,深色提亮)、`--gradient-gold-text-noir`(不随主题)/ 圆角 `pill·card(24)·frame(32)·inner(16)` / 3 级阴影(soft·lift·glow)/ 2 条缓动(expo、in-out-soft)/ 6 档时长(instant 150 … hero 1000 ms)/ 4 种玻璃(`glass-card`、`glass-chrome`、`glass-bar`、`noir-glass`)/ `.card`+`.card-hover` / `.eyebrow`(gold-ink 0.3em)/ `.tabular` / `.paper-grain` / 照片占位 `.ph-1..3` 金色 duotone;清理未使用 token(cream-gradient、float、shimmer、pause-on-hover、gold 色阶仅留粒子/插画用)
+- ✅ Web 字体(首屏):`Playfair Display`(latin,normal+italic)与 `Noto Serif SC`(CJK 走 unicode-range 切片,`preload: false`)→ CSS 变量 `--font-playfair` / `--font-noto-serif-sc`,`font-display`(拉丁衬线)/ `font-display-cn`(中文衬线)
+- ✅ metadata:标题「见字如面」、描述「有一封信,写了很多年,等你拆开。」、openGraph / twitter、`metadataBase`(部署时用 `NEXT_PUBLIC_SITE_URL` 覆盖);新增 `app/icon.svg`(金色爱心 favicon)与 `app/opengraph-image.tsx`(`next/og` ImageResponse 1200×630,构建时拉取 Noto Serif SC 600 的 TTF 子集;离线构建 try/catch 降级为拉丁眉题卡)
+- ✅ `ThemeProvider` 包 `<MotionConfig reducedMotion="user">`;`src/lib/motion.ts` 统一 fadeUp y 32 / stagger 0.1,并收敛为两种 spring(`SPRING_MODAL` 200/24、`SPRING_POP` 220/18)
+- ✅ 基础组件:`Button`(去掉 `text-white`,默认变体 `bg-gold-fill text-primary-foreground`,新增 `noir` 变体,显式过渡属性、focus 环)、`Badge`(h-8)、`Navbar`(滚动后 `glass-bar`;锚点链接滚动前 `invisible`、滚动后淡入;IntersectionObserver 高亮当前章节;品牌「我 & 茹茹」)、`SectionDots`(`glass-chrome` 提示、激活点 `bg-gold-fill`)、`ThemeToggle`、`SectionShell`(py-24/32,gold-ink 眉题线)、`Photo`(fallback 改为 `{ tone: "ph-1".."ph-3", icon: LucideIcon }`,金色渐变 + 金线稿图标,去掉 emoji 与杂色渐变)、`Parallax`(减少动态时退化为静态)、`RingIcon`(金色取色阶 gold-300/500/700)
+- ✅ 其余 6 章换 token:去中文伪斜体(Story/Timeline/Album/Data/Letter 关键词改用 `font-display-cn font-semibold`,不再 italic;仅 Playfair 拉丁斜体保留);卡片统一 `card` + `card-hover`(CSS hover,不再用 framer whileHover 位移);图标容器统一圆形 `bg-primary/10 text-gold-ink`、strokeWidth 1.5;数字统一 `tabular` + 金渐变;Letter 倾斜与 hover 移到 article 上用 CSS;Album Lightbox 与 Proposal/Yes 层固定 Noir 场景(关闭钮改 `noir-glass`,修复浅色主题白字不可见);Proposal 第二按钮用 `variant="noir"`,主按钮缩放封顶 `1 + min(begCount,3)*0.06`,粒子色改金色色阶 + 白 + blush `hsl(18 70% 85%)`,去掉 💍 emoji
+
+**2b Hero 重构(完成,按 Hero UI 规范 v1.0)**:
+
+- ✅ `src/data/site.ts`:真实数据 `site = { you: "茹茹", me: "我", anniversary: "2022-10-01", proposalDate: "2027-03-10" }` + `proposalMonthText` 派生「2027 年 3 月」;新 `hero` 配置(`eyebrow/title/subtitle/salutation/cta/credit/scrollHint/postscript/media`);相册 fallback 改为 `{ tone, icon }`(BookOpen/Sunset/Home/Stars/Music2/Bird)
+- ✅ `Hero.tsx` 完全重写:图层 L0 纸面 + `.paper-grain` → L0.5 `MemoryLayer`(读 `hero.media`,video→poster→photo 降级链,当前素材为空则不渲染)→ L1 双光晕(滚动 +140、鼠标视差 ±24/∓16 仅 mouse、`animate-float-slow` 12s)→ L2 星尘(桌面 32 / 移动 18,滚动过半淡出)→ L3 内容(眉题两侧线 scaleX + 文字;「见字如面」逐字上浮 y28/0.9s/stagger 0.09;副标题;`hero.postscript` 槽——留空时整块不渲染;徽章「致 茹茹 · 展信佳」+「相识 N 天」实时计算 tabular;CTA「拆开这封信」+ MailOpen + 1.5s 后呼吸金光、首次交互停止;落款桌面右下/移动文档流;滚动提示「往下,是我们」桌面鼠标轮廓 + 移动圆形箭头);滚动退出分组(标题 −90 / 正文 −40 / 落款与提示淡出);全部入场 `EASE` + `rise()` 
+- ✅ CTA 点击 → 自定义 700ms easeOutExpo 平滑滚动到 `#story`(减少动态直接跳;800ms 防连点)
+
+**验证**:
+
+- ✅ `npm run lint`(`tsc --noEmit`)通过
+- ✅ `npm run build` 干净通过、无警告;`next start` 冒烟:`/` 200、`/opengraph-image` 200 `image/png`(143KB)、`/icon.svg` 200;HTML 含「见字如面 / A LETTER FOR YOU / 拆开这封信 / 致 茹茹 / 写于 2027 年 3 月 / 往下,是我们」与两个字体变量类;生成的 OG 图已目检(Noto Serif SC 600、细金框、落款、蜡封爱心)
+- 产物注记:`.next/static/media` 共 110 个字体切片约 6.2MB(静态文件),浏览器只按 unicode-range 下载用到的几片
+
+**踩坑(勿回退)**:
+
+- `html { scroll-behavior: smooth }` 会与 rAF 逐帧 `scrollTo` 打架 → Hero 平滑滚动期间临时 `documentElement.style.scrollBehavior = "auto"`,结束恢复
+- framer `style` 的 MotionValue 与 `animate` 的 opacity 同元素互相覆盖 → 滚动退出层与入场层拆成内外两层
+- CSS `-translate-x-1/2` 与 framer 的 y 变换会互相覆盖 → 滚动提示外层定位 div、内层 motion.a
+- 静态 OG 图在构建时联网拉字体:已 try/catch 降级,离线构建不会失败(只会生成无中文的降级卡)
+- `metadataBase` 未设会警告并让 og:image 指向 localhost → layout.tsx 已用 `NEXT_PUBLIC_SITE_URL ?? http://localhost:3000`
+
+**本阶段文案改动(已同步告知用户)**:
+
+- Hero 副标题去掉了「十年」→「我把我们的故事写成了一封信,第一行,在下面。」(与真实相识日 2022-10-01 不矛盾)
+- `site.you` 由「你」→「茹茹」;`site.anniversary` 2014-09-01 → 2022-10-01;`proposalDate` 2024-12 → 2027-03-10
+
+### 2026-12-19 · Hero UI 设计规范(未写代码)
+
+- ✅ 基于 Design System + PRD v1.1 输出 Hero UI 视觉与动效规范:图层栈 L0–L5(纸面 / 胶片记忆(可选)/ 光晕 / 星尘)、三断点构图线框、Display 1-CN 光学校正(60 / 84 / 108px,字距 0.08em)、组件规格(眉题、主标题、副标题、P.S. 第二钩子、徽章、CTA、落款、滚动提示、音乐按钮、顶栏)、入场时间轴(0–1.5s 落定 + 8s P.S.)、滚动退出、指针 / 触摸规则、OG 分享卡设计、无障碍与性能预算、B 方案照片 / 视频素材处理规格
+- ⏳ 待用户确认 4 个 UI 细节(中文标题光学校正、顶栏锚点滚动后淡入、P.S. 前缀与位置、纸纹是否保留);确认后进入实施阶段 2(2a 全站统一改造 + 2b Hero 重构),届时请提供昵称 / 相识日 / 求婚年月
+- 未写代码
+
+### 2026-12-19 · Hero PRD 定稿(决策确认,未写代码)
+
+- ✅ 用户拍板 5 项决策:① 文案用 D 组「电影书信」(主标题「见字如面」,CTA「拆开这封信」,不剧透)② 启用背景音乐,曲目待定(未定前功能关闭、不显示开关)③ 主视觉用 B 方案「胶片记忆」(照片/视频素材待提供,先以 A 纸面光晕为底与降级层)④ 微信分享卡片标题「见字如面」⑤ 徽章用实时相爱天数
+- ✅ 徽章合并定稿:「致 [昵称] · 展信佳」+「相识 N 天(实时计算)」
+- ⏳ 待用户提供:她的昵称、内部梗一句话、真实相识日与求婚年月确认、主视觉照片或视频、音乐曲目
+- 下一步待确认:是否进入 Hero UI 设计阶段
+
+### 2026-12-19 · Hero 模块 PRD(产品阶段,未写代码)
+
+- ✅ 输出「Hero 首页」完整 PRD:模块定位、0–30 秒用户体验流程、主视觉三方案、5 组标题文案、交互编排、情绪设计、素材需求清单、验收标准与不做清单
+- ⏳ 待用户确认;待拍板:主标题风格(直给型「Marry Me」/ 悬念型)、是否启用背景音乐、有无照片/视频素材升级主视觉、微信分享卡片是否剧透、徽章是否用实时相爱天数
+- 未写代码、未进入 UI 设计阶段
+
+### 2026-12-19 · Design Review(仅输出规范,未改代码)
+
+- ✅ 通读全项目,以设计总监视角输出评审:当前 UI 问题清单(配色/字体/间距/圆角/阴影/玻璃/Hover/Motion/图标)、全站唯一 Design System(色板、圆角、间距、字阶、阴影、玻璃、按钮、卡片、动效、图标)、视觉关键词、7 章页面视觉规范与一致性矩阵
+- ⏳ 待用户确认后再统一实施;关键待拍板:Web 字体引入(Playfair Display + Noto Serif SC)、浅色主题金色文字压深(gold-ink)、去掉中文伪斜体、相册占位 emoji 是否替换为统一线稿图标
+- 未改动任何业务逻辑、功能与代码
+
+### 2026-12-19 · 完整重建(初始版本)
+
+**背景**:原有代码是无法编译的坏脚手架(缺 tsconfig、`<html>` 渲染进 page.tsx、多处语法错误、Tailwind v4/v3 语法混用、大量不存在的导入),保留全部文案后干净重建。
+
+**完成内容**:
+
+- ✅ 基建:Next.js 16.5.3(App Router)+ React 19 + TypeScript(严格模式)+ Tailwind 3.4 + framer-motion + lucide-react 1.x + next-themes
+- ✅ 目录规范:`app/`(layout/page/globals.css)+ `src/components/{ui,layout,effects,sections}` + `src/data/site.ts`(全部文案集中管理)+ `src/lib`
+- ✅ 设计系统:奶白/米黄/金色 HSL token、毛玻璃、柔和阴影、完整暗色模式(跟随系统 + 手动切换)
+- ✅ 导航:毛玻璃顶栏 + 金色滚动进度条 + 右侧章节圆点 + 主题切换
+- ✅ 7 个章节全部完成:Hero / 我们的故事 / 时间轴(桌面横向滚动驱动)/ 回忆相册(视差 + Lightbox)/ 爱的数据(数字计数 + 实时相爱天数)/ 写给你的信 / 求婚终章(黑金剧场 + 烟花 + YES 层)
+- ✅ 响应式:手机优先,时间轴移动端自动降级纵向
+- ✅ 无障碍:skip 之外的基础语义、aria 标签、reduced-motion 全站适配
+- ✅ 照片方案:`public/photos/photo-1..6.jpg` 自动替换,缺失时降级为渐变艺术占位
+- ✅ `npm run build` 干净通过;dev server 实测 HTTP 200、无运行时错误
+
+**踩坑修复(勿回退)**:
+
+- lucide-react 0.363 的 peer 依赖不支持 React 19 → 升级到 1.x
+- Turbopack 构建时 autoprefixer 报 `block.slice is not a function` → postcss.config.js 显式传 `overrideBrowserslist: ["defaults", "not dead"]`
+- `next lint` 已从 Next 16 移除 → lint 脚本改为 `tsc --noEmit`
+
+## 待办 / 可选增强
+
+- [ ] **婚礼邀请函 `/invite`(2026-12-20 已出预览;新郎姓名「马宇航」已补、文案已故事化改版)待用户补 2 项**(改 `src/data/invite.ts` 即可):① 婚礼时间(`invite.timeNote` + `details` 的 TIME 项改 title/sub 并删 `pending: true`);② 婚礼场地(`invite.venueNote` + VENUE 项同上)
+- [ ] 可选:邀请函 `invite.gallery` 增删照片/改配文;真机 iPhone 看 `http://192.168.0.103:3000/invite`(IP 以 dev 日志 Network 为准);部署后 OG 需 `NEXT_PUBLIC_SITE_URL`
+- [ ] 仍挂起:用户早先说「把图片一股脑丢给你自动选图/配文加到主站」被婚纱照邀请函需求取代,主站相册/Story 照片尚未落
+- [x] ~~按 Design System 统一改造全站视觉~~(2a 完成,2026-12-19)
+- [x] ~~Hero 重构~~(2b 完成,2026-12-19)
+- [ ] **素材工作流(2026-12-19 建好骨架)**:`D:\WEDDING\materials\` 下 `01-主视觉 / 02-相册与故事照片 / 03-聊天记录 / 04-音乐` + `README.md` + `05-可选填写.md`;用户把照片/视频/微信聊天记录丢进去后 → 我通读素材,输出 `materials/_生成稿_记忆清单.md`(时间轴/故事/三封信/相册配文/Hero P.S./求婚页文案,逐条标来源、标待确认)→ 用户雕琢 → 落进 site.ts + public/photos。`materials/` 已写入 `.gitignore` 与 `.vercelignore`
+- [ ] **微信聊天记录导出(2026-12-19 定路线)**:留痕(LC044)已停更、chatlog/PyWxDump 也停更 → 改用 **weflow-cli**(zhuobichen/weflow-cli,MIT,2026-12 活跃,手册实测 4.2.0.53 取密钥 24/24 库,自带 39 个 MCP 工具;备选 GUI:WeFlow / Moect)。本机:微信 4.2.0.53(`D:\Program Files\Weixin`)、数据目录 `D:\weixin\xwechat_files`、只有 Python 3.7.9(需装 3.12)、当前终端非管理员。步骤见 `materials/03-聊天记录/00-导出步骤.md`。进度(2026-12-19 05:47):Python 3.12.10 + weflow-cli 1.35.0 已装(venv 用 3.12 重建,注意 PATH 里 `python` 默认还是 3.7);`init --path "D:\weixin\xwechat_files" --account myh960427_715e` 成功(内存扫描 20/20 库,35s;无需管理员;sns 库未取到不影响聊天);用户手机迁移后已导出到 `materials/03-聊天记录/wxid_ws8jc6m9fgug22_messages.{txt,json}`:14,980 条,覆盖 2026-05-13 14:16 → 2026-12-19,2026-05-13 之前无任何记录(待用户核对手机里最早能翻到哪天,判断是否需要重新迁移);聊天线索:婚期 2027-05-03、10/29 茹茹生日(1314/520 双向转账)、5/14 婚庆/婚纱、6/15-6/22 她与乔梦香港→泰国、7/22 起她赴北京工作(异地)、7/25-7/27 我去北京看她、8/15 婚纱照、8/31 争执(敏感勿用)、10/7 婚纱、11/9 婚纱照照片、12/18 她去天津见妹妹。**→ 2026-12-19 已产出初稿 `materials/_生成稿_记忆清单.md` v0.1(仅聊天记录版);待用户:核对手机里最早聊天日期(能否翻到 2022–2025)、放照片到 01/02、填 `05-可选填写.md`、放音乐到 04;流程已固化为项目 skill `.claude/skills/wedding-content-pipeline/`;→ 10:42 重新导出 14,981 条(最新 2026-12-19 09:55),最早仍 2026-05-13 14:16(已过时)→ 12-19 查明根因:`message_1.db`(05:54 手机迁移新建的分片)不在 05:46 的 `dbKeyMap` 里,weflow-cli 静默跳过 → 重跑 `weflow-cli dbkey --scan --save --json` 后重新导出 **26,046 条,覆盖 2025-12-24 07:56 → 2026-12-19 09:55**(分片 `message_0.db` 14,981 + `message_1.db` 11,065);初稿已更新到 **v0.2**(新增大事记候选 A1–A21、金句 26 条、订婚 5/2 等)。已确认电脑微信最早只到 2025-12-24,2022-10 → 2025-12 仍缺数据;待用户:审阅 v0.2 并选条目、补 2022–2025 真实节点、放照片到 01/02、填 `05-可选填写.md`、放音乐到 04**
+- [ ] 用户提供:内部梗一句话 → 填入 `hero.postscript` 即启用 P.S. 第二钩子
+- [ ] 用户提供:主视觉照片或 6–10s 循环视频 → 放 `public/photos/` 并填 `hero.media.photo / video / poster`
+- [ ] 用户提供:相册 6 张照片(`public/photos/photo-1..6.jpg`)与 Story 照片(`photo-1.jpg` 复用)
+- [x] ~~音乐按钮接口~~(2026-12-20 完成:顶栏右侧 40×40 圆钮,`site.ts` 的 `music` 配置,未配置不渲染;临时 WAV 实测 7/7)
+- [ ] 用户提供:背景音乐曲目 → 放进 `public/audio/` 并填 `music: { src, title }` 即启用(见 `public/audio/README.txt`)
+- [x] ~~按真实时间线修改占位日期与数字~~(2026-12-19 完成:四年、2022–2027、信件日期、「一起跨的年」派生)
+- [ ] 仍为占位、待用户提供真实内容:Story 第二段与第一封信的「大学图书馆/青梅竹马」细节、相册 6 个 alt 文案、三封信正文、「一起的旅行 12+ / 共进的晚餐 2190+ / 看过的日落 480+」三个数字
+- [ ] 如手机过渡仍不满意:让用户指出具体位置(点「拆开这封信」的滚动 / 某章入场 / 整页滑动),再针对性调
+- [ ] 部署时设置环境变量 `NEXT_PUBLIC_SITE_URL`(否则 og:image 指向 localhost,微信分享卡拿不到绝对地址)
+- [ ] 可选:开场 Loading 动画、真实照片后的字体微调、部署(Vercel / 静态导出)

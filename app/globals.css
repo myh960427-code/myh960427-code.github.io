@@ -1,0 +1,278 @@
+@import "./fonts.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* 本地化字体(原 next/font/google,现由 app/fonts.css 提供) */
+    --font-playfair: "Playfair Display", "Playfair Display Fallback";
+    --font-noto-serif-sc: "Noto Serif SC", "Noto Serif SC Fallback";
+
+    /* 象牙纸面 · 暖金 —— Design System v1 */
+    --background: 42 38% 97%;
+    --foreground: 30 16% 16%;
+    --card: 44 45% 99%;
+    --card-foreground: 30 16% 16%;
+    --popover: 44 45% 99%;
+    --popover-foreground: 30 16% 16%;
+
+    /* 填充金:光晕 / 描边 / 圆点 / 进度,不承载小字 */
+    --primary: 38 90% 49%;
+    /* 金色填充上的文字 */
+    --primary-foreground: 30 30% 10%;
+    /* 文字金:浅色底上的金色文字与图标(对比度 ≈ 5.8:1) */
+    --gold-ink: 32 72% 32%;
+
+    --secondary: 30 32% 36%;
+    --secondary-foreground: 42 40% 98%;
+    --muted: 40 28% 93%;
+    --muted-foreground: 30 10% 40%;
+    --accent: 42 60% 90%;
+    --accent-foreground: 30 16% 16%;
+    --border: 38 26% 87%;
+    --input: 38 26% 87%;
+    --ring: 32 72% 32%;
+    --shadow-color: 32 45% 28%;
+
+    /* 金色渐变:填充金(按钮 / 蜡封 / 进度)与文字金(浅色底压深,大号文字 ≥ 3:1) */
+    --gradient-gold-fill: linear-gradient(120deg, hsl(42 95% 60%), hsl(38 92% 50%) 50%, hsl(32 84% 42%));
+    --gradient-gold-text: linear-gradient(120deg, hsl(34 84% 43%), hsl(31 80% 37%) 55%, hsl(28 72% 30%));
+
+    /* Noir:固定深色场景(终章 / Lightbox / 祝贺层),不随主题切换 */
+    --noir-bg: 30 30% 6%;
+    --noir-surface: 30 28% 9%;
+    --noir-border: 35 20% 22%;
+    --noir-text: 42 30% 94%;
+    --noir-muted: 40 14% 68%;
+    --noir-faint: 40 12% 48%;
+
+    /* 固定深色场景专用的金色文字渐变(不随主题变暗) */
+    --gradient-gold-text-noir: linear-gradient(120deg, hsl(45 100% 70%), hsl(41 95% 58%) 55%, hsl(34 85% 42%));
+    --gradient-noir-stage: radial-gradient(ellipse 90% 70% at 50% 38%, hsl(35 45% 16%), hsl(var(--noir-bg)) 60%, hsl(28 24% 5%));
+  }
+
+  .dark {
+    /* 暖黑 · 深棕金 —— 不是冷黑,保持浪漫温度 */
+    --background: 32 24% 7%;
+    --foreground: 42 30% 94%;
+    --card: 32 20% 10%;
+    --card-foreground: 42 30% 94%;
+    --popover: 32 20% 10%;
+    --popover-foreground: 42 30% 94%;
+    --primary: 41 92% 60%;
+    --primary-foreground: 32 30% 8%;
+    --gold-ink: 41 95% 64%;
+    --secondary: 36 30% 64%;
+    --secondary-foreground: 32 30% 8%;
+    --muted: 32 16% 15%;
+    --muted-foreground: 40 12% 64%;
+    --accent: 36 30% 14%;
+    --accent-foreground: 42 30% 94%;
+    --border: 35 16% 21%;
+    --input: 35 16% 21%;
+    --ring: 41 95% 64%;
+    --shadow-color: 30 25% 4%;
+    --gradient-gold-text: linear-gradient(120deg, hsl(45 100% 70%), hsl(41 95% 58%) 55%, hsl(34 85% 42%));
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    /* framer useScroll 以 html 为滚动容器计算偏移,要求非 static 定位(消除 dev 警告) */
+    position: relative;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+    color: hsl(var(--foreground));
+  }
+
+  /* 细而暖的滚动条 */
+  ::-webkit-scrollbar {
+    width: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.35);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.6);
+  }
+
+  /* 尊重减少动态偏好 */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    /* 所有带 data-reveal 的入场元素直接呈现最终可读态(位移 / 擦除 / 透明度) */
+    [data-reveal] {
+      transform: none !important;
+      clip-path: none !important;
+      opacity: 1 !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- 玻璃材料(全站 3 + 1 种,不再新增) ---------- */
+  /* 卡片玻璃 */
+  .glass-card {
+    @apply border border-border/60 bg-card/60 backdrop-blur-xl;
+  }
+  /* 悬浮控件玻璃(导航胶囊 / 提示 / 主题按钮) */
+  .glass-chrome {
+    @apply border border-border/70 bg-card/80 backdrop-blur-2xl;
+  }
+  /* 顶栏玻璃 */
+  .glass-bar {
+    @apply border-b border-border/40 bg-background/70 backdrop-blur-2xl;
+  }
+  /* 固定深色场景上的玻璃 */
+  .noir-glass {
+    @apply border border-white/15 bg-white/[0.08] backdrop-blur-md;
+  }
+
+  /* ---------- 标准卡片:唯一配方 ---------- */
+  .card {
+    @apply glass-card rounded-card shadow-soft;
+  }
+  .card-hover {
+    @apply transition-[transform,box-shadow,border-color] duration-base ease-expo hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift;
+  }
+
+  /* 移动端性能:大面积 backdrop-filter 在 iOS Safari 滚动时开销大,
+     小屏改用略高的卡片不透明度替代模糊,视觉接近、滚动更稳 */
+  @media (max-width: 767px) {
+    .glass-card,
+    .card {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: hsl(var(--card) / 0.86);
+    }
+  }
+
+  /* ---------- 金色渐变 ---------- */
+  /* 填充金:按钮 / 蜡封 / 进度条 / 激活圆点 */
+  .bg-gold-fill {
+    background-image: var(--gradient-gold-fill);
+  }
+  /* 文字金(浅色底自适应;固定深色场景改用 -noir) */
+  .text-gold-gradient {
+    background-image: var(--gradient-gold-text);
+    @apply bg-clip-text text-transparent;
+  }
+  .text-gold-gradient-noir {
+    background-image: var(--gradient-gold-text-noir);
+    @apply bg-clip-text text-transparent;
+  }
+
+  /* 段落标题小标签:全站唯一 eyebrow */
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.3em] text-gold-ink;
+  }
+
+  /* 等宽数字:所有计数 / 日期 / 天数 */
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* 纸面噪点:静态纹理,不参与动画 */
+  .paper-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+  }
+  .dark .paper-grain {
+    opacity: 0.05;
+    mix-blend-mode: soft-light;
+  }
+  /* 移动端性能:全屏混合模式每帧重算合成开销大,小屏降级为普通叠加 */
+  @media (max-width: 767px) {
+    .paper-grain,
+    .dark .paper-grain {
+      mix-blend-mode: normal;
+    }
+  }
+
+  /* 照片缺失时的占位:金色系 duotone(替代 emoji 与杂色渐变) */
+  .ph-1 {
+    background-image: linear-gradient(135deg, hsl(44 95% 90%) 0%, hsl(36 82% 88%) 55%, hsl(18 62% 91%) 100%);
+  }
+  .ph-2 {
+    background-image: linear-gradient(135deg, hsl(42 92% 88%) 0%, hsl(40 80% 92%) 50%, hsl(30 70% 90%) 100%);
+  }
+  .ph-3 {
+    background-image: linear-gradient(135deg, hsl(38 85% 90%) 0%, hsl(44 90% 93%) 55%, hsl(22 65% 92%) 100%);
+  }
+  .dark .ph-1,
+  .dark .ph-2,
+  .dark .ph-3 {
+    filter: brightness(0.85) saturate(0.9);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ============================================================
+   婚礼邀请函 /invite —— 独立奶油色系(取自婚纱照:奶油白 / 炭黑 / 古铜)
+   固定浅色,不随 next-themes 的 dark 类变化
+   ============================================================ */
+.invite-root {
+  --inv-bg: #faf6ef;
+  --inv-bg-deep: #f2ebde;
+  --inv-ink: #221e1a;
+  --inv-bronze: #8a6a3e;
+  /* 覆盖主题变量:系统深色时,DraftTag 等沿用主站 token 的组件仍显示棕金 */
+  --gold-ink: 30 62% 30%;
+  background-color: var(--inv-bg);
+  color: var(--inv-ink);
+  color-scheme: light;
+}
+/* body 默认 bg-background 会随 dark 变深,邀请函页面强制回到奶油底(含滚动回弹区) */
+html:has(.invite-root),
+html:has(.invite-root) body {
+  background-color: #faf6ef;
+}
+.invite-root ::selection {
+  background: #d9c49d;
+  color: #221e1a;
+}
+/* 邀请函专用小标签:古铜色、大字距、全大写 */
+.inv-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #8a6a3e;
+}
+@media (min-width: 768px) {
+  .inv-label {
+    font-size: 12px;
+  }
+}
