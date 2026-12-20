@@ -4,6 +4,24 @@
 
 ## 里程碑
 
+### 2026-12-20(晚) · 部署经验固化为 skill(`wedding-deploy`)
+
+**① 改动(用户:「这两个都保留吧,总结下生成skill吧」)**
+
+- ✅ 用户确认:**GitHub Pages(主线)+ Netlify(备用)两条通道都保留在线**,EdgeOne 继续留作备案后长期方案
+- ✅ 新增项目 skill `.claude/skills/wedding-deploy/SKILL.md`(本地 `.claude/` 已 gitignore,不入库;与 `wedding-content-pipeline` 同级):三通道现状与保留关系、日常部署/验证命令、`NEXT_PUBLIC_SITE_URL` 规则、踩坑 31–48 精华、安全红线与隐私边界
+- ✅ 文档无需改动(三份部署指南顶部已写明三通道关系)
+
+**② 验证(2026-12-20 复测)**
+
+- ✅ GitHub Pages:首页 200(74.7KB,0.71s)、`/invite/` 200(61.8KB,1.01s)、`invite-og.jpg` 200 image/jpeg(85190B)
+- ✅ Netlify:首页 200、`/invite/` 200、`og.png` 200 image/png(143080B)、`invite-og.jpg` 200 image/jpeg(85190B)
+- ⚠️ GitHub Pages `/og.png` 首次复测遇 **1 次瞬时 503**(返回 HTML ~54KB);随后连续 5 次重试均 200 image/png 143080B → 平台瞬时抖动,非站点问题
+
+**③ 踩坑(编号接 47,勿回退)**
+
+- 48. **GitHub Pages 偶发瞬时 503**:静态资源(如 `og.png`)偶发一次 503 且返回 HTML;重试 2–3 次即 200,不要据此判定部署损坏或重新推送
+
 ### 2026-12-20(晚) · GitHub Pages 主线切换(无徽章 · 推 master 自动部署)
 
 **① 改动(用户选「GitHub Pages + 仓库转公开」)**
