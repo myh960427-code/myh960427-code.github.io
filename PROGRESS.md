@@ -4,6 +4,40 @@
 
 ## 里程碑
 
+### 2026-12-20 · 部署上线:EdgeOne Makers 项目 wedding + 本地一键部署 `npm run deploy`
+
+**① 改动(用户:「你操控我的电脑直接做吧」)**
+
+- ✅ GitHub 私有仓库 `myh960427-code/wedding` 已建仓并推送(作者邮箱 `283086638+myh960427-code@users.noreply.github.com`,分支 master)
+- ✅ EdgeOne Makers 控制台创建 API Token(描述「wedding 婚礼网站 GitHub Actions 自动部署」,有效期至 2027-12-20);完整值只在创建时展示一次 → 存本地 `.env.deploy`(已 gitignore,绝不入库)
+- ✅ 首次尝试 `.github/workflows/deploy.yml`(push → npm ci → build → `edgeone makers deploy`)→ **GitHub 海外 runner 访问国内接口 `pages-api.cloud.tencent.com` 稳定 522**(重跑 2 次一致;token/构建均正常,同一 token 本机 200)→ 删除 workflow,改走本地部署
+- ✅ 新增 `scripts/deploy.mjs` + `npm run deploy`(可加 `-- --skip-build`):读项目根 `.env.deploy`(`NEXT_PUBLIC_SITE_URL` + `EDGEONE_API_TOKEN`)→ 带站点地址构建 → `npx edgeone makers deploy ./out -n wedding -a chinese-mainland -e production --json`;Token 经环境变量 `EDGEONE_PAGES_API_TOKEN` 传给 CLI(不出现在命令行参数),`EDGEONE_PAGES_API_REGION=china` 跳过区域探测
+- ✅ `app/layout.tsx`:`process.env.NEXT_PUBLIC_SITE_URL ?? ...` 改为 `|| ...`(CI 中空字符串也回退 localhost,不让 `new URL("")` 抛错)
+- ✅ `.gitignore` 增 `.edgeone/`(CLI 写入的本地项目绑定信息 `{Name,ProjectId,ZoneId}`)
+- ✅ EdgeOne Makers 项目已创建:**`wedding`** · Project ID `makers-3rgiy6hleaux` · Zone `zone-3ytynx93t7s2` · 加速区域「中国大陆可用区」 · 直接上传类型;默认项目域名 **`https://wedding-sd6nrves.zh-cn.edgeone.cool`**;已连续 3 次生产部署(最新 `dp19q3ahwm0n`)
+- ✅ 线上构建已注入 `NEXT_PUBLIC_SITE_URL=https://wedding-sd6nrves.zh-cn.edgeone.cool` → og:image 为 `https://wedding-sd6nrves.zh-cn.edgeone.cool/og.png` 与 `/invite-og.jpg`
+
+**② 验证(2026-12-20,curl 实测)**
+
+- ✅ 预览链接机制:带 `?eo_token=…&eo_time=…` 的 URL → `Set-Cookie: eo_token/eo_time; Max-Age=10800`(3 小时)+ 302 到 `/` → 之后凭 Cookie 访问
+- ✅ 带 Cookie:`/` 200(74.9KB,`<title>见字如面</title>`)、`/invite/` 与 `/invite` 200(61.9KB,`<title>黄茹茹 &amp; 马宇航 · 婚礼邀请函</title>`)、`/og.png` 200 image/png(143KB)、`/invite-og.jpg` 200 image/jpeg(85KB)、`/icon.svg` 200
+- ✅ 无 Cookie 访问 `/` 与 `/og.png` → **401**(未备案默认域名预期行为,见体检报告 G 节)
+- ✅ `npm run deploy` 与 `npm run deploy -- --skip-build` 均实测成功;`NEXT_PUBLIC_SITE_URL=""` 空串构建回退 localhost 不报错
+
+**③ 踩坑(勿回退)**
+
+- 36. **GitHub Actions 海外 runner 连不上国内站 API**:`pages-api.cloud.tencent.com` 返回 522(Cloudflare 源站超时),CLI 随后误报 `Invalid EDGEONE_PAGES_API_TOKEN`;同一 Token 在本机(大陆网络)调 `DescribePagesProjects` HTTP 200。→ 国内站部署必须从大陆网络执行(本机 `npm run deploy`);不要在 CI 里折腾
+- 37. EdgeOne CLI 读的环境变量名是 **`EDGEONE_PAGES_API_TOKEN`**(不是 EDGEONE_API_TOKEN);`EDGEONE_PAGES_API_REGION=china|global` 可跳过区域探测;国内 API 基址 `https://pages-api.cloud.tencent.com/v1`,国际站 `https://pages-api.edgeone.ai/v1`
+- 38. bash `VAR=x cmd "$VAR"` 中 `$VAR` 在赋值前展开为空串 → 要用 `export` 或 `"$(cat file)"`
+- 39. Makers API Token 完整值只在创建成功时可见,列表页打码;列表的复制图标需**真实鼠标事件(Input.dispatchMouseEvent)+ `Emulation.setFocusEmulationEnabled`** 才能写入剪贴板(否则因页面未聚焦静默失败)
+- 40. CLI 部署会在项目目录生成 `.edgeone/project.json`(Name/ProjectId/ZoneId),已 gitignore;预览 URL 的 `eo_time` 是签发时间戳,Cookie 有效期 3 小时(10800s)
+
+**④ 交付**
+
+- ✅ 站点已上线(预览链接有效期内可直接微信分享):`https://wedding-sd6nrves.zh-cn.edgeone.cool?eo_token=…`(每次 `npm run deploy` 或控制台「预览」刷新)
+- ✅ `docs/DEPLOY-GUIDE-EDGEONE.md` 更新为「已上线版」部署指南 + 日常操作手册;`docs/DEPLOYMENT-HEALTHCHECK.md` 补实际落地记录
+- ⏳ 仍待用户:备案 + 自定义域名(见指南第四节),之后把 `.env.deploy` 的 `NEXT_PUBLIC_SITE_URL` 改为自定义域名并 `npm run deploy`
+
 ### 2026-12-20 · 部署适配:静态导出 + EdgeOne Pages 路线调研 + 交付文档
 
 **① 改动(用户部署任务,十阶段推进)**

@@ -3,6 +3,7 @@
 - 检查时间：2026-12-20
 - 检查范围：`D:\WEDDING` 全仓库（求婚主站 `/` + 婚礼邀请函 `/invite`）
 - 结论速览：**项目是 100% 预渲染的纯静态站点，无数据库、无后端、无留言功能。** 已按静态导出方式完成部署适配并通过本地验收，可直接部署到任意静态托管平台；推荐 EdgeOne Pages 国内站。
+- **更新（2026-12-20 当天晚些时候）**：已按推荐方案实际部署上线——EdgeOne Makers（国内站）项目 `wedding`，加速区域「中国大陆可用区」，默认项目域名 `https://wedding-sd6nrves.zh-cn.edgeone.cool`，未备案过渡期凭 3 小时预览链接访问；部署方式为项目内 `npm run deploy`（GitHub Actions 海外 runner 访问国内站 API 稳定 522，不可用）。详见 `docs/DEPLOY-GUIDE-EDGEONE.md` 与文末「实际落地记录」。
 
 ---
 
@@ -148,3 +149,18 @@
 - EdgeOne Pages 国际站（免费套餐额度核实）：<https://pages.edgeone.ai/>
 
 > 注：腾讯云部分页面有反爬限制，以上内容通过无头浏览器抓取官方文档原文核实；控制台内实际菜单与套餐价格以登录后页面为准。
+
+---
+
+## 实际落地记录（2026-12-20）
+
+| 项 | 结果 |
+| --- | --- |
+| 代码托管 | GitHub 私有仓库 `myh960427-code/wedding`（master），提交作者已改为 GitHub 隐私邮箱 |
+| 托管项目 | EdgeOne Makers `wedding`（Project ID `makers-3rgiy6hleaux`，Zone `zone-3ytynx93t7s2`），直接上传类型，加速区域「中国大陆可用区」 |
+| 默认项目域名 | `https://wedding-sd6nrves.zh-cn.edgeone.cool`（未备案：直接访问 `/` 与 `/og.png` 均 401） |
+| 预览链接 | `?eo_token=…&eo_time=…` → Set-Cookie（Max-Age=10800，3 小时）→ 302 到首页；有效期内 `/`、`/invite/`、`/og.png`、`/invite-og.jpg` 均 200 且内容正确 |
+| 构建环境变量 | `NEXT_PUBLIC_SITE_URL=https://wedding-sd6nrves.zh-cn.edgeone.cool`（存于本地 `.env.deploy`，不入库）→ og:image 已为线上绝对地址 |
+| 部署方式 | 本机 `npm run deploy`（`scripts/deploy.mjs`）：`.env.deploy` → `npm run build` → `edgeone makers deploy ./out -n wedding -a chinese-mainland -e production`；`-- --skip-build` 可跳过构建 |
+| GitHub Actions | 已实测不可用：海外 runner 构建成功，但访问 `pages-api.cloud.tencent.com` 稳定 522（重跑 2 次一致），同一 Token 本机调用正常；`.github/workflows/deploy.yml` 已移除 |
+| 仍待用户 | 工信部备案 + 自定义域名 + 免费证书；完成后把 `.env.deploy` 的 `NEXT_PUBLIC_SITE_URL` 改为自定义域名并 `npm run deploy` |

@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "postbuild": "node scripts/postbuild-og.mjs",
+    "deploy": "node scripts/deploy.mjs",
     "start": "next start",
     "lint": "tsc --noEmit"
   },

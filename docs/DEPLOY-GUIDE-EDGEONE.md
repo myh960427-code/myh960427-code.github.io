@@ -1,93 +1,95 @@
-# 婚礼邀请函网站 · EdgeOne Pages 部署指南 + 日常操作手册
+# 婚礼网站 · 部署指南 + 日常操作手册（EdgeOne Makers 国内站）
 
-> 前提说明：以下涉及注册、实名、授权、备案的步骤都需要**你本人**完成。我已把本地代码全部准备好（已提交到本地 Git 仓库，两次提交），你只需按顺序操作。
+> 更新：2026-12-20 已上线（未备案过渡期）。涉及注册、实名、授权、备案的步骤需要**你本人**完成；其余已全部配置好。
 
-## 一、部署前状态（我已完成）
+## 〇、当前状态（2026-12-20 已上线）
 
-- 全站静态导出适配完成，`npm run build` 直接产出 `out/`（构建产物，不进仓库）；
-- 字体、OG 分享卡全部本地化，构建不依赖任何境外网络；
-- 本地 Git 仓库已初始化，两次提交（`a988466`、`9dcc0ef`），工作区干净；
-- `.gitignore` 已配置：`materials/`（私人素材）、`.env*`、`out/`、`.preview/` 等均不进仓库；
-- 提交身份目前为占位值（`马宇航 <mayuhang@local>`），推送 GitHub 前可改（见下文第 2 步）。
+| 项 | 值 |
+| --- | --- |
+| 代码仓库 | GitHub 私有仓库 `https://github.com/myh960427-code/wedding`（分支 `master`） |
+| 托管平台 | 腾讯云 **EdgeOne Makers**（EdgeOne Pages 国内站） |
+| 项目 | 名称 `wedding` · Project ID `makers-3rgiy6hleaux` · Zone `zone-3ytynx93t7s2` |
+| 加速区域 | **中国大陆可用区**（大陆亲友访问必需） |
+| 默认项目域名 | `https://wedding-sd6nrves.zh-cn.edgeone.cool`（未备案 → 直接访问返回 401） |
+| 预览链接 | 带 `?eo_token=…&eo_time=…` 的 URL，**3 小时内有效**（见第三节） |
+| 控制台项目页 | <https://console.cloud.tencent.com/edgeone/makers/zone-3ytynx93t7s2/makers-3rgiy6hleaux/index> |
+| 站点分享卡地址 | 构建时 `NEXT_PUBLIC_SITE_URL=https://wedding-sd6nrves.zh-cn.edgeone.cool`（已注入） |
+| 部署方式 | **本机一键部署** `npm run deploy`（原因见第二节） |
 
-## 二、第一步：GitHub 私有仓库（约 5 分钟）
-
-1. 登录 github.com（没有就注册）→ 右上角 **+** → **New repository**。
-2. 名称随意（如 `wedding`），选 **Private**，**不要**勾选初始化 README。
-3. 创建后复制仓库地址（形如 `https://github.com/你的用户名/wedding.git`）。
-4. 在项目目录执行（把地址换成你的；提交身份建议一起改掉占位邮箱，推荐 GitHub 隐私邮箱 `<用户名>@users.noreply.github.com`）：
+## 一、日常操作：改内容 → 上线（最常用）
 
 ```bash
 cd d:/WEDDING
-git config user.email "你的GitHub用户名@users.noreply.github.com"
-git commit --amend --reset-author --no-edit
-git remote add origin https://github.com/你的用户名/wedding.git
-git push -u origin master
+# 1. 改文案 / 照片 / 样式后，本地预览确认
+npm run dev
+# 2. 一键构建并上线（约 1 分钟）
+npm run deploy
 ```
 
-## 三、第二步：EdgeOne Pages 部署（约 10 分钟）
+- `npm run deploy` 会：读取项目根目录 `.env.deploy` → 带 `NEXT_PUBLIC_SITE_URL` 执行 `npm run build` → 上传 `out/` 到 EdgeOne Makers 项目 `wedding`（生产环境）。
+- 成功后终端会打印 **Deploy URL**（形如 `https://wedding-sd6nrves.zh-cn.edgeone.cool?eo_token=…&eo_time=…`）——这就是可分享的预览链接；同时打印 **Console URL**（控制台部署详情）。
+- 只想重传现有 `out/`（不重新构建）：`npm run deploy -- --skip-build`。
+- `.env.deploy`（项目根，**已被 .gitignore 忽略，绝不进仓库**）：
 
-1. 登录腾讯云控制台 <https://console.cloud.tencent.com/>（没有账号先注册 + 实名认证）。
-2. 在控制台搜索/找到 **EdgeOne Pages**（文档站：<https://edgeone.cloud.tencent.com/pages/document/162936635171454976>，控制台入口以登录后实际菜单为准，参考「快速开始」文档 <https://cloud.tencent.com/document/product/1552/119338>）。
-3. **创建项目 → 导入 Git 仓库**：授权 GitHub → 选择刚建的私有仓库。
-4. 构建设置（框架预设选 Next.js 或手动填）：
+```ini
+NEXT_PUBLIC_SITE_URL=https://wedding-sd6nrves.zh-cn.edgeone.cool
+EDGEONE_API_TOKEN=你的 EdgeOne API Token
+```
 
-| 配置项 | 值 |
-| --- | --- |
-| 构建命令 | `npm run build` |
-| 输出目录 | `out` |
-| Node 版本 | 18 或更高（本地为 26，选平台默认新版即可） |
-| 环境变量 | `NEXT_PUBLIC_SITE_URL` = 站点最终地址（见下方说明） |
+  Token 在控制台「EdgeOne → Makers → 设置 → API Token」创建（当前这枚：描述「wedding 婚礼网站 GitHub Actions 自动部署」，有效期至 2027-12-20；到期前在控制台新建一枚并更新 `.env.deploy` 即可）。
+- 回滚：控制台项目页 →「构建部署」→ 选旧版本重新部署。
+- 查看线上部署历史：控制台「构建部署」列表（每次 `npm run deploy` 产生一条记录）。
 
-> **`NEXT_PUBLIC_SITE_URL` 说明**：决定微信分享卡的 og:image 绝对地址。备案完成前可先填 Pages 项目域名（部署成功后控制台「项目概览」可见，形如 `https://xxx.edgeone.app`）；备案完成后改成自定义域名并重新构建。不填会导致分享卡图片抓取失败（构建日志会警告）。
+## 二、为什么没有用 GitHub Actions 自动部署
 
-5. **加速区域选择「中国大陆可用区」**（大陆亲友访问必需）。
-6. 点「开始部署」，等待构建完成。
+已实测两遍：GitHub Actions 的海外 runner 构建步骤全部成功，但部署步骤访问国内站接口 `pages-api.cloud.tencent.com` **稳定返回 522（超时）**，CLI 随后误报 `Invalid EDGEONE_PAGES_API_TOKEN`；同一 Token 在本机（大陆网络）调用正常（HTTP 200）。结论：**国内站部署必须从大陆网络执行**，因此采用本机 `npm run deploy`；`.github/workflows/deploy.yml` 已移除（仓库 Actions secrets 里的 `EDGEONE_API_TOKEN` 保留未删，无害）。
 
-## 四、第三步：部署后验证（每次都要做）
+## 三、未备案阶段怎么分享（重要）
 
-1. 控制台「项目概览」→ 点「预览」生成预览链接（**有效期 3 小时**，这是无备案状态下的访问方式；部署域名直连在大陆可用区会 401）。
-2. 手机微信打开预览链接：检查页面、动效、深浅主题。
-3. 把链接发到微信会话：检查**分享卡片**（应显示「黄茹茹 & 马宇航」+ 照片底图）。若卡片不显示，先确认 `NEXT_PUBLIC_SITE_URL` 已设置且已重新构建。
-4. 检查 `/invite` 邀请函页同上的分享卡片。
+依据官方文档：加速区域为「中国大陆可用区」时，未备案的默认项目域名不能直接访问（401），只能用控制台生成的**预览链接**：
 
-## 五、第四步：自定义域名 + 备案（大陆长期访问的必经之路）
+1. 预览链接 = 项目域名 + `?eo_token=…&eo_time=…`（每次 `npm run deploy` 输出的 Deploy URL，或控制台项目页点「预览」生成）。
+2. 第一次打开时平台会种一个 3 小时有效的 Cookie 再跳到首页——**3 小时内**打开过这个链接的手机/微信可以正常浏览全部页面。
+3. **3 小时过期后**：访问会 401。重新 `npm run deploy`，或在控制台项目页点「预览」按钮拿一条新链接再发给亲友。
+4. 注意：未备案阶段**微信分享卡片（og:image）可能抓不到**——微信爬虫请求图片时不带预览 Cookie，会收到 401。页面本身可正常打开；分享卡片要等备案 + 自定义域名后才稳定（届时 `og:image` 地址也要改成自定义域名，见第四节）。
 
-> 依据官方文档：大陆可用区/全球可用区的自定义域名**必须完成工信部备案**；未备案时只能靠 3 小时预览链接，不适合作为长期分享入口。
+> 所以预览链接只适合「临时给几个人看」；要长期稳定地发到亲友群、朋友圈，必须完成下一节的备案 + 自定义域名。
 
-1. **域名**：已有则跳过；没有则先在腾讯云注册一个（域名注册产品页，约 ¥55–80/年）。
+## 四、备案 + 自定义域名（大陆长期访问的必经之路）
+
+1. **域名**：已有则跳过；没有则先在腾讯云注册（约 ¥55–80/年）。
 2. **备案**：腾讯云控制台 → **ICP 备案** → 按指引提交身份证件、域名等信息 → 提交管局审核（周期约 1–2 周，以管局实际为准）。
-   - **备案审核本身免费**，但腾讯云要求备案账号下有「可备案云资源」之一（官方文档：<https://cloud.tencent.com/document/product/243/18908>）：包年包月 ≥3 个月的轻量应用服务器/Lighthouse 或 CVM、Serverless 云函数资源包、云开发 TCB（有效期 >6 个月）等，这些**需要付费**；或者使用亲友**企业实名认证**账号下的合格服务器生成的「备案授权码」（个人账号不能生成授权码，一个授权码只能备案一个网站，被授权方可以是个人账号）。
-   - EdgeOne Pages 免费版未出现在腾讯云公开的可备案资源清单里，能否直接发起备案**以 ICP 备案控制台实际提示 / 腾讯云备案客服为准**；若不能，最省事的路径是买一台满足条件的轻量服务器（或请有企业账号的亲友生成备案授权码）。
-3. 备案通过后回到 Pages 项目 → **域名管理 → 添加自定义域名**：
+   - **备案审核本身免费**，但腾讯云要求备案账号下有「可备案云资源」之一（官方文档：<https://cloud.tencent.com/document/product/243/18908>）：包年包月 ≥3 个月的轻量应用服务器 / CVM、Serverless 云函数资源包、云开发 TCB（有效期 >6 个月）等，这些**需要付费**；或使用亲友**企业实名认证**账号下的合格服务器生成的「备案授权码」（个人账号不能生成授权码，一个授权码只能备案一个网站，被授权方可以是个人账号）。
+   - EdgeOne Makers 免费版未出现在腾讯云公开的可备案资源清单里，能否直接发起备案**以 ICP 备案控制台实际提示 / 腾讯云备案客服为准**；若不能，最省事的路径是买一台满足条件的轻量服务器（或请有企业账号的亲友生成备案授权码）。
+3. 备案通过后回到 Makers 控制台项目页 → **域名管理 → 添加自定义域名**：
    - 输入域名（如 `wedding.example.com`）→ 按弹窗指引在域名注册商处添加归属验证记录；
-   - 配置 CNAME 记录指向 Pages 提供的目标；
-   - 进入 **HTTPS 配置 → 申请免费证书**，等待签发生效。
-4. 回到项目构建配置，把 `NEXT_PUBLIC_SITE_URL` 改为 `https://你的域名` → 触发重新构建（推送一次代码或控制台重新部署）。
-5. 用自定义域名在微信里再做一遍第三节的 3 步验证。
+   - 配置 CNAME 记录指向平台提供的目标；
+   - **HTTPS 配置 → 申请免费证书**，等待签发生效。
+4. 把 `.env.deploy` 里的 `NEXT_PUBLIC_SITE_URL` 改为 `https://你的域名` → 运行 `npm run deploy` 重新构建部署（分享卡的 `og:image` 随之变为自定义域名）。
+5. 用自定义域名在微信里做一遍验证：页面、动效、深浅主题、分享卡片（应显示「黄茹茹 & 马宇航」+ 照片底图，邀请函同理）。
 
-## 六、日常操作手册（改代码 → 自动上线）
+## 五、常见问题
 
-| 操作 | 怎么做 |
-| --- | --- |
-| 改文案/照片/样式 | 直接改本地代码（文案在 `src/data/`，照片放 `public/photos/` 后改引用） |
-| 本地预览验证 | `npm run dev` → 浏览器确认无误 |
-| 构建验证（可选） | `npm run build`，观察 postbuild 守卫无警告 |
-| 上线 | `git add -A && git commit -m "改动说明" && git push` → **Pages 检测到主干推送后自动构建部署，无需其他操作**（官方文档已确认） |
-| 查看部署状态/日志 | Pages 控制台 → 项目 → 构建部署列表 |
-| 回滚 | 构建部署列表 → 选旧版本的「重新部署」（用当时源码+最新配置重建）或访问旧部署域名看旧版本 |
-| 未备案期间更新线上 | 推送后重新点「预览」生成新的 3 小时链接 |
+- **打开返回 401**：预览链接过期（3 小时）或直接访问了未备案的默认域名 → 重新点「预览」/`npm run deploy`，或完成备案。
+- **`npm run deploy` 提示缺少 EDGEONE_API_TOKEN**：检查项目根目录 `.env.deploy` 是否存在且含该行。
+- **部署报 `Invalid EDGEONE_PAGES_API_TOKEN`**：先确认本机网络能访问 `https://pages-api.cloud.tencent.com`；仍报错则控制台重建 Token 更新 `.env.deploy`。
+- **构建失败**：看终端报错；本地 `npm run build` 可先复现（常见原因：Node 版本过低，需 ≥ 20.9）。
+- **分享卡图片不显示**：见第三节（未备案阶段属预期）；备案后用自定义域名重新部署再试。
+- **微信打开提示「已停止访问该网页」**：通常与域名未备案有关，备案 + 自定义域名后一般恢复，以实测为准。
+- **电脑上 `npx edgeone` 首次较慢**：属正常（下载 CLI 包）。
 
-## 七、安全红线（长期有效）
+## 六、安全红线（长期有效）
 
-- 任何 `.env*` 文件、密钥、Token 不得提交 Git；数据库密码、Service Role Key 等一律不存在（本项目无数据库）。
+- 任何 `.env*` 文件、Token、密钥不得提交 Git（`.env.deploy` 已在 `.gitignore`；`.edgeone/` 本地状态也已忽略）。
 - `materials/` 私人素材永远不进仓库、不上线。
 - 隐私敏感内容不得写入任何文档或提交信息。
-- 推送前可用 `git status --short` 自查改动范围。
+- 推送前用 `git status --short` 自查改动范围。
+- Token 若疑似泄露：控制台「设置 → API Token」删除重建，并更新本机 `.env.deploy`。
 
-## 八、常见问题
+## 七、关键地址备忘
 
-- **构建失败**：先看构建日志；常见原因：环境变量缺失不会导致失败（只影响分享卡）、Node 版本过低。本地 `npm run build` 先复现。
-- **微信打开提示「已停止访问该网页」**：通常与域名未备案/未在微信侧报备有关，完成备案并更换为自定义域名后一般恢复；预览链接同理可能受影响，以实测为准。
-- **分享卡图片不显示**：`NEXT_PUBLIC_SITE_URL` 未设置或未重建；确认后重新部署再试。
-- **大陆网络打开 401**：预览链接过期（3 小时）或加速区域选错；重新点「预览」或检查加速区域设置。
+- 仓库：<https://github.com/myh960427-code/wedding>
+- 控制台项目页：<https://console.cloud.tencent.com/edgeone/makers/zone-3ytynx93t7s2/makers-3rgiy6hleaux/index>
+- 域名管理：<https://console.cloud.tencent.com/edgeone/makers/zone-3ytynx93t7s2/makers-3rgiy6hleaux/domain>
+- API Token 管理：<https://console.cloud.tencent.com/edgeone/makers/zone-3ytynx93t7s2?tab=settings>
+- 文档依据：<https://edgeone.cloud.tencent.com/pages/document/162936635171454976>

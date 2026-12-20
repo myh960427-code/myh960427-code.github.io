@@ -10,6 +10,9 @@ out/
 .env*
 !.env.example
 
+# EdgeOne CLI 本地状态(项目绑定信息;若登录过还可能含凭据,绝不进仓库)
+.edgeone/
+
 # 日志
 *.log
 
