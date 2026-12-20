@@ -1,0 +1,7 @@
+# Netlify 构建配置(免费档静态托管;本文件优先级高于 Netlify 界面的自动检测)
+# 注意:NEXT_PUBLIC_SITE_URL 不在此写死,需在 Netlify 控制台
+# Site configuration → Environment variables 中设置(值为 https://<站点名>.netlify.app),
+# 否则构建产物 og:image 会回退 localhost,微信分享卡抓不到。
+[build]
+  command = "npm run build"
+  publish = "out"
