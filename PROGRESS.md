@@ -4,6 +4,38 @@
 
 ## 里程碑
 
+### 2026-12-20(晚) · GitHub Pages 主线切换(无徽章 · 推 master 自动部署)
+
+**① 改动(用户选「GitHub Pages + 仓库转公开」)**
+
+- ✅ 公开前历史检查:无 `.env*`/Token/密钥/手机号/证件号/聊天记录;`materials/` 从未入库;两个 `启动-ClaudeCode-*.bat` 仅本机路径不含密钥;作者为 GitHub 隐私邮箱;`docs/DEPLOY-GUIDE-NETLIFY.md` 中个人邮箱已脱敏
+- ✅ 仓库改名并转公开:`myh960427-code/wedding` → **`myh960427-code/myh960427-code.github.io`**(用户站点规范:仓库名=`<用户名>.github.io` → 站点挂根路径,所有根绝对路径资源无需改代码)
+- ✅ 新增 `.github/workflows/pages.yml`:push master → npm ci → `npm run build`(`NEXT_PUBLIC_SITE_URL=https://myh960427-code.github.io`)→ `actions/configure-pages` + `upload-pages-artifact` + `deploy-pages`
+- ✅ API 启用 Pages(`build_type: workflow`),手动 dispatch 触发首次部署成功(workflow run `50605643049`,约 1 分钟)
+- ✅ 删除仓库 Actions secret `EDGEONE_API_TOKEN`(已无 workflow 使用)
+
+**② 验证(2026-12-20,直连实测)**
+
+- ✅ 首页 200(0.95s)「见字如面」,og:image = `https://myh960427-code.github.io/og.png`
+- ✅ `/invite/` 200(0.73s)「黄茹茹 & 马宇航 · 婚礼邀请函」,og:image = `https://myh960427-code.github.io/invite-og.jpg`
+- ✅ `og.png` 200 image/png 143KB;`invite-og.jpg` 200 image/jpeg 85KB;`/_next/static/chunks/*.js` 200
+- ✅ 无任何平台徽章/注入脚本(HTML 无 netlify 字样)
+- ✅ 微信 UA 模拟(390×844 + MicroMessenger UA):`/invite/` 正常渲染,标题/正文正确
+- ✅ 大陆直连测速:GitHub Pages 建连 ~0.09–0.20s、TTFB 0.26–1.09s,快于 Cloudflare Pages(0.62–0.82s)与 Netlify(0.32–1.09s);且无徽章
+- ✅ 直连复核方式:测试前后查出口 IP 为上海移动 `183.195.100.125`、系统代理关闭、无 TUN 网卡(避免 VPN 干扰测试结论)
+
+**③ 踩坑(编号接 43,勿回退)**
+
+- 44. **GitHub 用户站点必须命名为 `<用户名>.github.io` 才挂根路径**;普通仓库 Pages 挂在 `/<repo>/` 子路径,根绝对路径的资源会 404(不想改名就得给 Next 配 basePath)
+- 45. **部署到 GitHub Pages 必须用 Actions 产物部署(`deploy-pages`)**;不要用分支直发——Jekyll 会忽略 `_next` 下划线目录(除非加 `.nojekyll`)
+- 46. **Netlify 免费档强制注入「Powered by Netlify」徽章**(`/.netlify/scripts/hud?variant=public`,`data-account-tier="free"`):脚本注释明示免费档不显示隐藏按钮、不认本地关闭记录,API 改 `built_with_badge_enabled` 无效 → 换 GitHub Pages 解决
+- 47. **测速/验证网络前先确认 VPN 状态**:FlClash 进程在 ≠ 流量被代理;看出口 IP(如 `curl https://myip.ipip.net`)+ 系统代理注册表 + 网卡/路由三处确认
+
+**④ 交付**
+
+- 微信可分享链接(永久、无徽章):**`https://myh960427-code.github.io/`**(主站)与 **`https://myh960427-code.github.io/invite/`**(邀请函)
+- 手册 `docs/DEPLOY-GUIDE-GITHUB-PAGES.md`;Netlify / EdgeOne 指南顶部同步标注三通道关系
+
 ### 2026-12-20(晚) · Netlify 免费托管上线(微信可访问的永久链接)
 
 **① 改动(用户选 Netlify 免费方案)**

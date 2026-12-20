@@ -1,6 +1,6 @@
 # 婚礼网站 · Netlify 部署指南（免费档 · 微信可访问的永久链接）
 
-> 更新：2026-12-20 上线。Netlify 是当前**主要分享渠道**（链接永久有效、微信可直接打开、分享卡可抓取）；EdgeOne Makers 国内站作为备案后的长期方案保留（见 `docs/DEPLOY-GUIDE-EDGEONE.md`）。
+> 更新：2026-12-20 上线。Netlify 为备用渠道（永久链接、微信可开，但免费档右下角有 Netlify 注入的「Powered by Netlify」徽章且免费档关不掉）。**当前主要分享渠道已切换为 GitHub Pages**：`https://myh960427-code.github.io/`（无徽章、推 master 自动部署，见 `docs/DEPLOY-GUIDE-GITHUB-PAGES.md`）。
 
 ## 〇、当前状态（2026-12-20 上线）
 
