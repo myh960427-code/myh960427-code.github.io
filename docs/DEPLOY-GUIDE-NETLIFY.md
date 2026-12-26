@@ -1,6 +1,6 @@
 # 婚礼网站 · Netlify 部署指南（免费档 · 微信可访问的永久链接）
 
-> 更新：2026-12-20 上线。Netlify 为备用渠道（永久链接、微信可开，但免费档右下角有 Netlify 注入的「Powered by Netlify」徽章且免费档关不掉）。**当前主要分享渠道已切换为 GitHub Pages**：`https://myh960427-code.github.io/`（无徽章、推 master 自动部署，见 `docs/DEPLOY-GUIDE-GITHUB-PAGES.md`）。
+> 更新：2026-12-20 上线。Netlify 为备用渠道（永久链接、微信可开，但免费档右下角有 Netlify 注入的「Powered by Netlify」徽章且免费档关不掉），同时是**邀请函 RSVP 赴宴确认的正式提交通道**：`https://myh960427-wedding.netlify.app/invite/`（表单只在 `*.netlify.app` 域名下真实提交）。**当前主通道为 GitHub Pages**：`https://myh960427-code.github.io/invite/`（无徽章、推 master 自动部署，见 `docs/DEPLOY-GUIDE-GITHUB-PAGES.md`）。
 
 ## 〇、当前状态（2026-12-20 上线）
 
@@ -41,9 +41,10 @@ npm run deploy:netlify -- --skip-build   # 只重传现有 out/
 - 微信分享卡片：og 图为公开地址（无 Cookie 门槛），可正常抓取。
 - **代价**：Netlify 是境外托管，大陆访问速度有波动（实测你家网络大多 0.3 秒内，偶发 TLS 握手 8 秒+）。长期要「秒开、永不抖」仍走备案 + 自定义域名（EdgeOne 或本平台自定义域名均可，代码不用动）。
 
-## 四、与 EdgeOne 双通道的关系
+## 四、与 GitHub Pages / EdgeOne 的关系
 
-- 当前主线：Netlify（免费、永久链接、微信可开）。
+- 主通道：GitHub Pages `https://myh960427-code.github.io/invite/`（无徽章，推 master 自动部署）。
+- Netlify：备用 + **RSVP 正式提交通道** `https://myh960427-wedding.netlify.app/invite/`（赴宴确认表单 Netlify Forms `wedding-rsvp` 只在此域名下真实提交；GitHub Pages 上点击会降级为跳转本页的链接卡）。
 - 备案完成后可选：① Netlify 绑定自己的域名（境外解析，无备案要求，速度同现状）；② 切回 EdgeOne Makers + 自定义域名（大陆节点，最稳）。两者部署脚本并存（`npm run deploy` / `npm run deploy:netlify`），互不影响。
 
 ## 五、安全红线

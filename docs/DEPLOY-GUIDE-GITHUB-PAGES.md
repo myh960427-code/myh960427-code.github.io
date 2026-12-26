@@ -1,6 +1,6 @@
 # 婚礼网站 · GitHub Pages 部署指南（免费 · 无徽章 · 推 master 自动上线）
 
-> 更新：2026-12-20 上线。GitHub Pages 为当前**主要分享渠道**（永久链接、无平台徽章、不受预览参数/过期限制）；Netlify 保留作备用（有右下角推广徽章），EdgeOne 保留作备案后大陆加速的长期方案。
+> 更新：2026-12-20 上线。GitHub Pages 为当前**主通道**（永久链接、无平台徽章、不受预览参数/过期限制）；Netlify 为备用，且**邀请函 RSVP 正式提交走 Netlify**（`https://myh960427-wedding.netlify.app/invite/`；GitHub Pages 上点 RSVP 会降级为「打开正式邀请函」跳转卡）；EdgeOne 保留作备案后大陆加速的长期方案。
 
 ## 〇、当前状态（2026-12-20 上线）
 
@@ -42,8 +42,8 @@ git push origin master        # 推送后自动构建部署，约 1 分钟
 
 ## 四、与 Netlify / EdgeOne 的关系
 
-- **GitHub Pages（当前主线）**：`https://myh960427-code.github.io/`，免费无徽章，推代码自动部署。
-- **Netlify（备用）**：`https://myh960427-wedding.netlify.app`，仍在线；免费档右下角有 Netlify 注入的徽章且关不掉（见 `docs/DEPLOY-GUIDE-NETLIFY.md`）。
+- **GitHub Pages（主通道）**：`https://myh960427-code.github.io/invite/`，免费无徽章，推代码自动部署；邀请函的 RSVP 表单在 GitHub Pages 域名下会降级为跳转 Netlify 的链接卡。
+- **Netlify（备用，RSVP 正式提交走这里）**：`https://myh960427-wedding.netlify.app/invite/`，仍在线；赴宴确认表单（Netlify Forms `wedding-rsvp`）只在 `*.netlify.app` 域名下真实提交；免费档右下角有 Netlify 注入的徽章且关不掉（见 `docs/DEPLOY-GUIDE-NETLIFY.md`）。
 - **EdgeOne Makers（备案后长期方案）**：`npm run deploy`，未备案仅 3 小时预览链接；备案 + 自定义域名后大陆节点最快（见 `docs/DEPLOY-GUIDE-EDGEONE.md`）。
 
 ## 五、可自定义域名

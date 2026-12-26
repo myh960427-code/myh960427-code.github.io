@@ -486,6 +486,17 @@
 - ✅ **Netlify 表单检测已开启并完成注册**:用户在控制台 Forms 面板开启后重新部署(deploy `6b2f75a9`),`ignore_html_forms: false` 生效;线上 HTML 已注入 `form-name` 隐藏字段,表单 **wedding-rsvp**(id `6b2f75bf37b8ec9240b15007`)已注册;**POST 测试提交返回 200 且 `submission_count: 1`**,端到端全通。正式域名下「好,我会来」展开真实表单(姓名/同行人数/祝福/手机号),非 netlify 域名优雅降级为「打开正式邀请函」链接。测试提交(「测试-请删除」)可在控制台 Forms 面板删除
 - 可选:背景音乐曲目放入 `public/audio/` 并在 `src/data/invite.ts` 填 `music: { src, title }` 即启用音乐按钮(无需改代码)
 
+**⑤ 交付链接(2026-12-26 确认)**
+
+- **主通道(GitHub Pages)**:`https://myh960427-code.github.io/invite/`
+- **备用(Netlify,RSVP 正式提交走这里)**:`https://myh960427-wedding.netlify.app/invite/`(RSVP 赴宴确认只在 `*.netlify.app` 域名下真实提交到 Netlify Forms;GitHub Pages 上点击会降级为「打开正式邀请函」跳转卡)
+
+**⑥ 邀请函背景音乐启用(2026-12-26)**
+
+- ✅ 用户放入 `public/audio/终于等到你-张靓颖#1B4Yo.mp3` → 因 `#` 会被 URL 当作 fragment 截断,重命名为 `public/audio/bgm.mp3`(MP3 320kbps 44.1kHz,11.8MB,时长 4:55)
+- ✅ `src/data/invite.ts` 的 `music`:`src: "/audio/bgm.mp3"`、`title: "《终于等到你》— 张靓颖"` → 邀请函右上角音乐按钮生效(不自动播放,点击播放/暂停,循环,`preload="none"`)
+- ✅ 验证:`tsc --noEmit` 0 错;`npm run build` 成功且 `out/audio/bgm.mp3` 存在;静态产物实测音乐按钮 6/6(渲染/右上角 44×44/初始暂停/点击播放 currentTime 前进/暂停还原),`invite-interact` 桌面 15/15、console 0 问题
+
 ## 待办 / 可选增强
 
 - [ ] **婚礼邀请函 `/invite`(2026-12-20 已出预览;新郎姓名「马宇航」已补、文案已故事化改版)待用户补 2 项**(改 `src/data/invite.ts` 即可):① 婚礼时间(`invite.timeNote` + `details` 的 TIME 项改 title/sub 并删 `pending: true`);② 婚礼场地(`invite.venueNote` + VENUE 项同上)

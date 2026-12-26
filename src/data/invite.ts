@@ -299,12 +299,12 @@ export const rsvp = {
 export const music = {
   /**
    * 背景音乐地址:放入 public/audio/ 后填写,如 "/audio/bgm.mp3"。
-   * 留空 = 页面不渲染音乐按钮(当前静音发布,不加多余 UI)。
+   * 留空 = 页面不渲染音乐按钮。
    * 浏览器禁止自动播放,页面不会自行出声;播放需宾客点一下按钮,循环播放。
    */
-  src: "",
-  /** 按钮的 aria-label(曲名,填了 src 后补上) */
-  title: "",
+  src: "/audio/bgm.mp3",
+  /** 按钮的 aria-label(曲名) */
+  title: "《终于等到你》— 张靓颖",
 }
 
 /* ---------- 倒计时区文案 ---------- */

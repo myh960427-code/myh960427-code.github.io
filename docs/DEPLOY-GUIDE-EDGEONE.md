@@ -2,7 +2,7 @@
 
 > 更新：2026-12-20 已上线（未备案过渡期）。涉及注册、实名、授权、备案的步骤需要**你本人**完成；其余已全部配置好。
 >
-> **2026-12-20 晚更新**：因未备案预览链接 3 小时过期 + 微信内参数易丢（401），已新增免费托管作为分享渠道。**当前主线为 GitHub Pages**：`https://myh960427-code.github.io/`（无平台徽章、推 master 自动部署，见 `docs/DEPLOY-GUIDE-GITHUB-PAGES.md`）；Netlify（`https://myh960427-wedding.netlify.app`，有免费档徽章）作备用，见 `docs/DEPLOY-GUIDE-NETLIFY.md`。本指南保留作为备案 + 自定义域名后的长期方案。
+> **2026-12-20 晚更新**：因未备案预览链接 3 小时过期 + 微信内参数易丢（401），已新增免费托管作为分享渠道。**当前主通道为 GitHub Pages**：`https://myh960427-code.github.io/invite/`（无平台徽章、推 master 自动部署，见 `docs/DEPLOY-GUIDE-GITHUB-PAGES.md`）；Netlify（`https://myh960427-wedding.netlify.app/invite/`，有免费档徽章）作备用，且 RSVP 正式提交走这里，见 `docs/DEPLOY-GUIDE-NETLIFY.md`。本指南保留作为备案 + 自定义域名后的长期方案。
 
 ## 〇、当前状态（2026-12-20 已上线）
 
