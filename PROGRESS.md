@@ -500,6 +500,9 @@
 - ✅ 线上验证:两条通道 `/invite/` 200、标题与 `og:image` 指向各自域名、页面含音乐按钮(`播放背景音乐：《终于等到你》— 张靓颖`)与 `/audio/bgm.mp3`;音频 200(GitHub Pages `audio/mp3` 完整 3,543,503B;Netlify `audio/mpeg` Content-Length 3,543,503 且 `Accept-Ranges: bytes`);微信 UA 模拟正常;`verify-live` consoleErrors 0 / badResponses 0(GH Pages 无 hud 脚本;Netlify failedRequests 1 为 `net::ERR_ABORTED`,非 4xx)
 - 📌 备注:原版 320kbps 备份在本地 `materials/04-音乐/终于等到你-张靓颖-原版320k.mp3`(未入库);转码用本机 B 站自带 ffmpeg(`AppData/Roaming/bilibili/ffmpeg/ffmpeg.exe`,含 libmp3lame)
 - 53. **国内直连大文件实测 ~30KB/s**:320kbps MP3(需 ~40KB/s)会边播边卡 → 背景音乐压到 96kbps(3.5MB,需 ~12KB/s)留余量;Netlify 慢速连接约 60s 会在 ~2MB 断开(curl exit 18),但支持 `Accept-Ranges` 浏览器可分段续传,主通道 GitHub Pages 可完整下载
+- ✅ **自动播放(2026-12-26 用户要求,提交 `d2456bb`)**:`InviteMusic.tsx` 挂载即 `play()` → 监听 `WeixinJSBridgeReady` 再试 → 首次 `touchstart / pointerdown / click / keydown` 兜底自动开始;成功后移除兜底监听,手动暂停后不会被再次自动恢复;`preload="auto"`
+- ✅ 自动播放验证:本地实测「允许自动播放」3/3(加载即播 / 点按钮暂停 / 不自动恢复)、「拦截自动播放(document-user-activation-required)」4/4(加载暂停 → 首次点击空白处自动开播 → 点按钮暂停 → 再点页面不恢复);`invite-interact` 15/15、console 0 问题
+- ✅ 自动播放已上线:GitHub Actions #12 success;`npm run deploy:netlify` 完成;两条通道线上 JS 均确认含 `WeixinJSBridgeReady` 自动播放逻辑
 
 ## 待办 / 可选增强
 
