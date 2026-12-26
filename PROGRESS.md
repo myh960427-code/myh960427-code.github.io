@@ -526,10 +526,12 @@
 - ✅ `out/invite/index.html` 检查:`<title>黄茹茹 &amp; 马宇航 · 婚礼邀请函</title>`、meta description 新主题、og:image = `https://myh960427-code.github.io/invite-og.jpg`;旧文案 / 禁用套话 0 命中
 - ⚠️ 规避记录:`text-balance` 会拆中文词(如把「星期一」拆行),已撤回;`lead` 改为 ≤14 字短句保证整行显示;`lead` 与 formal 出现同一日期被用户指出后已去掉 `lead` 的日期行,并按用户最终文案定为 5 行;地址重复被用户指出后已删 `details` 的 VENUE 行(保留午宴地点卡);**本地预览曾因 `.preview/static-server.mjs` 返回 `Cache-Control: public, max-age=3600` 导致浏览器显示旧页面(用户以为没改)** → 已改为 `no-store`,改本地预览需强刷一次
 
-**③ 交付状态(2026-12-26)**
+**③ 交付状态(2026-12-26,已上线)**
 
-- ⏳ **未提交 / 未推送 / 未部署**(待用户确认后再走:GitHub Pages `git add … && git push origin master`;Netlify `npm run deploy:netlify`——改邀请函/RSVP/OG 后必须同时部署 Netlify,否则线上页面与 RSVP 表单仍是旧文案)
-- 📌 仍待用户:婚礼具体开席时间(页面 TIME 项显示「中午 · 午宴」+「具体时间确定后更新」+ 待定标签)
+- ✅ **已上线(2026-12-26 晚,用户「可以上线吧」)**:提交 **`6d4b268`** 推送 master,GitHub Actions **#14 success**(约 1 分钟自动部署);`npm run deploy:netlify` 完成(build 21.5s,deploy `6b2f95584a4d6047a8a011ef`)
+- ✅ 线上验证(双通道):`/` 200、`/invite/` 200(GH 72.7KB / Netlify 73.3KB)、`/og.png` 143080B、`/invite-og.jpg` 85190B、`/photos/wedding/sunset-road.mp4` 200 `video/mp4` 109891B、`sunset-road-poster.jpg` 200 8103B;标题「黄茹茹 & 马宇航 · 婚礼邀请函」,og:image 各自域名;新文案(「想请你来，见证我们的好日子！」/「11:18 开席」/「礼豫东方宴宾客中心」/「2022年10月1日」/「2027年5月3日，洛阳」/ `sunset-road.mp4`)均在,旧文案(「二〇二二年」「具体时间确定后更新」「待定」「新郎马宇航，新娘黄茹茹。」)0 命中;GitHub Pages 无 Netlify 徽章脚本(`netlify` 仅命中隐藏 RSVP 表单的 `data-netlify="true"`,非徽章)
+- ✅ `verify-live` 双通道:consoleErrors 0 / badResponses 0 / failedRequests 0(首屏未滚动时 lazy 图未加载属正常;`invite-shot` 线上滚动后 12/12 图片全部 ok、overflowX false、hiddenZero 0、countdown「距离婚礼还有128天」、console 0);`verify-wx`(GitHub Pages 微信 UA 模拟)通过;`check-invite-copy --url=线上` 双通道 6 视口全部通过(overflow 0、leadCount 5、formalDot/timeCard true、pendingTagLeft []、storyArabicDates 缺失 []、storyCnDatesLeft []、venueNameCount 1、sunsetVideo 属性正确、banned []、consoleErrors none);`sunset-check --url=GitHub Pages` 桌面/手机视频自动播放+循环、离屏 `paused:true`、reduced-motion 仅海报、console 0
+- ✅ 交付链接:**主通道(GitHub Pages)** `https://myh960427-code.github.io/invite/`;**备用(Netlify,RSVP 正式提交走这里)** `https://myh960427-wedding.netlify.app/invite/`
 
 **④ 后续微调(2026-12-26 晚,仍未提交)**
 
@@ -543,7 +545,7 @@
 ## 待办 / 可选增强
 
 - [x] ~~婚礼邀请函 `/invite` 待补的婚礼具体开席时间~~(2026-12-26 落位:**午宴 11:18 开席**,`invite.timeNote` = 「11:18 开席」、TIME 项已去 `pending`;婚期 2027-05-03、午宴地点「礼豫东方宴宾客中心(704 青创园店)」+ 高德导航链接均已落位,页面已无「待定/待补」标签)
-- [ ] **待上线**:2026-12-26 全部改动(文案最终升级 + 午宴地点/时间 + 引言区夕阳短片 + 故事区阿拉伯数字日期 + 邀请辞标点)**尚未提交 / 推送 / 部署**,确认后推 master(`git add -A && git commit && git push origin master`)+ `npm run deploy:netlify`
+- [x] ~~2026-12-26 全部改动上线~~(提交 `6d4b268`,GitHub Actions #14 success,Netlify 已部署,双通道线上验证通过;见 2026-12-26 里程碑 ③)
 - [ ] 可选:邀请函 `invite.gallery` 增删照片/改配文;真机 iPhone 看 `http://192.168.0.103:3000/invite`(IP 以 dev 日志 Network 为准);部署后 OG 需 `NEXT_PUBLIC_SITE_URL`
 - [ ] 仍挂起:用户早先说「把图片一股脑丢给你自动选图/配文加到主站」被婚纱照邀请函需求取代,主站相册/Story 照片尚未落
 - [x] ~~按 Design System 统一改造全站视觉~~(2a 完成,2026-12-19)
