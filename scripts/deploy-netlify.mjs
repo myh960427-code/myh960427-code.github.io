@@ -32,7 +32,13 @@ if (!fs.existsSync("out/index.html")) {
 }
 
 console.log("[deploy-netlify] 上传到 Netlify 生产环境…")
-if (run("npx", ["--yes", "netlify-cli", "deploy", "--prod", "--dir=out"]) !== 0) {
+// netlify.toml 有 [build] 配置,netlify-cli deploy 会再跑一次 npm run build 覆盖 out/,
+// 所以 SITE_URL 必须同样注入,否则上传的产物 og:image 回退 localhost(微信分享卡抓不到图)
+if (
+  run("npx", ["--yes", "netlify-cli", "deploy", "--prod", "--dir=out"], {
+    NEXT_PUBLIC_SITE_URL: SITE_URL,
+  }) !== 0
+) {
   console.error("部署失败。若提示未登录,运行: npx netlify-cli login")
   process.exit(1)
 }
