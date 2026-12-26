@@ -1,7 +1,15 @@
 import { ImageResponse } from "next/og"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
-import { groomName, invite, ogCopy } from "@/data/invite"
+import {
+  groomName,
+  invitation,
+  invite,
+  ogCopy,
+  venue,
+  weddingDotted,
+  weddingWeekday,
+} from "@/data/invite"
 
 export const alt = ogCopy.title
 export const size = { width: 1200, height: 630 }
@@ -24,8 +32,8 @@ async function loadOgFont(): Promise<ArrayBuffer | null> {
 }
 
 /**
- * 读 1200x630 分享卡底图(由 sharp 从封面照 hero.jpg 裁出:新人脸部在上、下方留给文字);
- * 失败时返回 null(降级为纯色背景)。
+ * 读 1200x630 分享卡底图(由 sharp 从封面照 hero.jpg 裁出:拱门前的婚纱照,
+ * 新人脸部居中偏上,上方留给小标签、下方留给奶油文字带)。失败时返回 null(降级为纯色背景)。
  */
 async function loadCover(): Promise<string | null> {
   try {
@@ -36,6 +44,12 @@ async function loadCover(): Promise<string | null> {
   }
 }
 
+/**
+ * 邀请函微信/OG 分享封面(1200×630,2026-12-26 改版):
+ * 上半是现有婚纱照(拱门前的婚纱照,温暖大气),下半是奶油文字带:
+ * 新郎 & 新娘(与分享标题一致,新郎在前)、主题句、婚期与城市,右侧一枚小面积红色「囍」印章。
+ * 注意:Satori 不支持 inset 简写(会塌成 0x0),绝对定位必须写全 top/left/width/height。
+ */
 export default async function InviteOpengraphImage() {
   const [font, cover] = await Promise.all([loadOgFont(), loadCover()])
   const fontFamily = font ? "NotoSerifOG" : undefined
@@ -48,7 +62,7 @@ export default async function InviteOpengraphImage() {
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "#1c1814",
+          background: "#faf6ef",
           fontFamily,
         }}
       >
@@ -57,95 +71,153 @@ export default async function InviteOpengraphImage() {
           <img
             src={cover}
             width={1200}
-            height={630}
+            height={424}
             alt=""
             style={{
               position: "absolute",
               top: 0,
               left: 0,
               width: 1200,
-              height: 630,
+              height: 424,
               objectFit: "cover",
+              objectPosition: "50% 45%",
             }}
           />
         ) : null}
 
-        {/*
-          底部压暗,承载文字。
-          注意:Satori 不支持 inset 简写(会塌成 0x0),绝对定位必须写全 top/left/width/height。
-        */}
+        {/* 相片左上角小标签:奶油底 + 香槟金描边 + 古铜字 */}
         <div
           style={{
             position: "absolute",
-            top: 0,
+            top: 28,
+            left: 30,
+            height: 38,
+            display: "flex",
+            alignItems: "center",
+            paddingLeft: 22,
+            paddingRight: 13,
+            background: "rgba(250,246,239,0.92)",
+            border: "1px solid rgba(201,180,141,0.75)",
+            fontSize: 15,
+            fontWeight: 600,
+            letterSpacing: 8,
+            lineHeight: 1,
+            color: "#8a6a3e",
+          }}
+        >
+          WEDDING INVITATION
+        </div>
+
+        {/* 奶油文字带 + 顶部香槟金细线 */}
+        <div
+          style={{
+            position: "absolute",
+            top: 424,
             left: 0,
             width: 1200,
-            height: 630,
-            background:
-              "linear-gradient(180deg, rgba(20,16,12,0.10) 0%, rgba(20,16,12,0.18) 34%, rgba(20,16,12,0.55) 55%, rgba(20,16,12,0.88) 76%, rgba(20,16,12,0.95) 100%)",
+            height: 206,
+            background: "#faf6ef",
           }}
         />
-        {/* 细奶油框 */}
         <div
           style={{
             position: "absolute",
-            top: 26,
-            left: 26,
-            right: 26,
-            bottom: 26,
-            border: "1px solid rgba(245,239,228,0.55)",
+            top: 424,
+            left: 0,
+            width: 1200,
+            height: 2,
+            background: "#c9b48d",
           }}
         />
 
+        {/* 左侧文字:姓名(新郎在前,与分享标题一致)/ 主题句 / 婚期与城市 */}
         <div
           style={{
             position: "absolute",
-            top: 0,
-            left: 0,
-            width: 1200,
-            height: 630,
+            top: 452,
+            left: 56,
+            width: 900,
             display: "flex",
             flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            paddingBottom: 56,
           }}
         >
-          {/* 末尾补 paddingLeft ≈ letterSpacing,抵消字距在末字后多占的宽度,保证视觉居中 */}
           <div
             style={{
-              paddingLeft: 14,
-              fontSize: 20,
-              letterSpacing: 14,
+              display: "flex",
+              fontSize: 58,
               fontWeight: 600,
-              color: "rgb(234,219,192)",
-            }}
-          >
-            WEDDING INVITATION
-          </div>
-          <div
-            style={{
-              marginTop: 20,
-              paddingLeft: 12,
-              fontSize: 76,
-              letterSpacing: 12,
-              fontWeight: 600,
-              color: "rgb(250,246,239)",
-            }}
-          >
-            {`${invite.bride} & ${groomName}`}
-          </div>
-          <div
-            style={{
-              marginTop: 18,
-              paddingLeft: 8,
-              fontSize: 30,
               letterSpacing: 8,
-              fontWeight: 600,
-              color: "rgb(234,219,192)",
+              lineHeight: 1.1,
+              color: "#221e1a",
             }}
           >
-            2027.05.03 · 星期一
+            {`${groomName} & ${invite.bride}`}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: 13,
+              fontSize: 21,
+              fontWeight: 600,
+              letterSpacing: 7,
+              lineHeight: 1.2,
+              color: "#8a6a3e",
+            }}
+          >
+            {invitation.coverTitle}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: 9,
+              fontSize: 24,
+              fontWeight: 600,
+              letterSpacing: 5,
+              lineHeight: 1.2,
+              color: "#6b6152",
+            }}
+          >
+            {`${weddingDotted} · ${weddingWeekday} · ${venue.city}`}
+          </div>
+        </div>
+
+        {/* 右侧小面积喜庆红色印章:囍 */}
+        <div
+          style={{
+            position: "absolute",
+            top: 481,
+            left: 1052,
+            width: 92,
+            height: 92,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "#a3372c",
+            borderRadius: 9,
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              top: 7,
+              left: 7,
+              width: 76,
+              height: 76,
+              border: "1.5px solid rgba(250,246,239,0.72)",
+              borderRadius: 4,
+            }}
+          />
+          <div
+            style={{
+              display: "flex",
+              marginTop: 3,
+              fontSize: 52,
+              fontWeight: 600,
+              lineHeight: 1,
+              color: "#faf6ef",
+            }}
+          >
+            囍
           </div>
         </div>
       </div>

@@ -7,6 +7,7 @@ import { InviteCountdown } from "@/components/invite/InviteCountdown"
 import { InviteGallery } from "@/components/invite/InviteGallery"
 import { InviteMusic } from "@/components/invite/InviteMusic"
 import { InviteRsvp } from "@/components/invite/InviteRsvp"
+import { InviteShare } from "@/components/invite/InviteShare"
 import { InviteSunsetBackdrop } from "@/components/invite/InviteSunsetBackdrop"
 import {
   daysTogetherAtWedding,
@@ -21,6 +22,7 @@ import {
   quote,
   rsvp,
   sealPhoto,
+  shareCopy,
   story,
   storySection,
   venue,
@@ -30,16 +32,24 @@ import {
 } from "@/data/invite"
 import { cn } from "@/lib/utils"
 
+/*
+ * 分享元数据(2026-12-26 微信分享体验升级):
+ * - 标题/描述按用户指定文案逐字设置(见 ogCopy);
+ * - og:image 由 metadataBase(NEXT_PUBLIC_SITE_URL)补全为 HTTPS 绝对地址,构建时生成 /invite-og.jpg(1200×630);
+ * - 项目没有微信公众号 JS-SDK,分享卡片由微信客户端抓取 title / description / og:* 生成,不在前端伪造原生分享。
+ */
 export const metadata: Metadata = {
   title: ogCopy.title,
   description: ogCopy.description,
   openGraph: {
     title: ogCopy.title,
     description: ogCopy.description,
+    url: "/invite/",
+    siteName: ogCopy.title,
     type: "website",
     locale: "zh_CN",
     /* 分享卡:postbuild 阶段由 /invite/opengraph-image 转 JPEG(带扩展名,微信抓取友好) */
-    images: [{ url: "/invite-og.jpg", width: 1200, height: 630, alt: ogCopy.title }],
+    images: [{ url: "/invite-og.jpg", width: 1200, height: 630, type: "image/jpeg", alt: ogCopy.title }],
   },
   twitter: {
     card: "summary_large_image",
@@ -440,6 +450,18 @@ export default function InvitePage() {
                 {sealPhoto.caption}
               </figcaption>
             </figure>
+          </RevealItem>
+
+          {/* 邀请亲友 / 分享这份喜悦:复制文字、复制链接、二维码、邀请海报(面板为客户端组件) */}
+          <RevealItem>
+            <div className="mt-16 w-full border-t border-[#e3d9c8] pt-14">
+              <p className="inv-label">{shareCopy.label}</p>
+              <h2 className="mt-4 font-display-cn text-[21px] font-semibold tracking-[0.12em] text-[#221e1a] md:text-[26px]">
+                {shareCopy.title}
+              </h2>
+              <p className="mt-3 text-[13px] tracking-[0.16em] text-[#6b6152]">{shareCopy.intro}</p>
+              <InviteShare />
+            </div>
           </RevealItem>
 
           <RevealItem>

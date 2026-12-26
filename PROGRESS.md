@@ -542,10 +542,60 @@
 - ✅ 验证:lint 0 错、build 成功;`sunset-check.mjs`(本地 ignored):桌面/手机视频 `paused:false`、currentTime 前进并循环、滚回顶部 `paused:true`(离屏暂停)、reduced-motion 下 `hasVideo:false` 只渲染海报 `img`、console 0;`check-invite-copy` 320/360/375/390/768/1440 overflow 0、`sunsetVideo:{autoplay:true,muted:true,loop:true,playsInline:true,decorative:true}`、`formalDot:true`、`storyArabicDates` 缺失 []、`storyCnDatesLeft:[]`、`leadCount:5`、`venueNameCount:1`;`invite-interact` 桌面 15/15、移动 15/15 console 0;手机整页截图确认故事区与引言区版面
 - ⚠️ 踩坑:(h) 源视频带 GPS 定位元数据 + 音轨 → 入 `public/` 前必须 `-an -map_metadata -1 -map_chapters -1`;(i) 遮罩要作用在画面自己的盒子上(桌面 contain 窄条时若遮罩仍作用在整 section 上,窄条左右会出现硬边矩形)→ 桌面用 `md:aspect-[320/568]` 居中盒;(j) CDP `Page.captureScreenshot` 的 clip 用页面坐标,滚动后需加 `scrollY`
 
+### 2026-12-26 · 邀请函微信分享体验升级(OG 分享卡 + 邀请亲友分享面板;未提交/未部署)
+
+**① 微信「继续访问」排查(只做事实核查,不猜测、不绕过)**
+
+- ✅ 实查两条线上通道(均为上一版 `6d4b268`,不是本次未部署改动):`/invite/` 均 200 `text/html`、重定向次数 0(Netlify 73315B / GitHub Pages 72708B)、`/invite-og.jpg` 200 `image/jpeg` 85190B(旧版封面);Netlify `Server: Netlify` + `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`;GitHub Pages `Server: GitHub.com` + `Strict-Transport-Security: max-age=31556952`
+- ✅ 线上 HTML 核查(两条通道一致):普通 UA 与微信 UA(`MicroMessenger`)拿到的 body SHA-256 完全相同(GH `384494f94cc4a890` / Netlify `2b9667a346ab8ab1`),无 UA 分流;0 个 meta refresh、0 个 iframe、外部脚本/样式/图片 0 个(全部同源相对资源);唯一外部 `a[href]` 是用户点击的高德导航 `surl.amap.com`;0 处 `location.href/replace/assign=`、`window.open(`、`继续访问/中转/nofollow/sponsored` 字样;源码 grep(`app/invite`、`src/components/invite`、`src/data/invite.ts`、`app/layout.tsx`)同上 0 命中
+- ⚠️ **如实说明**:本机没有真实微信客户端环境,只能做 HTTP/HTML 检查与 UA 模拟,**无法确认「继续访问」提示的具体原因**;若它是微信安全机制产生的提示,前端代码无法消除,本次也未尝试消除;**未做任何伪装跳转、隐藏链接、恶意中转或绕过手段,未迁移平台**,保留现有 GitHub Pages(主)+ Netlify(备用)部署
+- 📋 **自定义域名 / ICP 备案评估(供用户决策,本次不操作)**:① 自定义域名:境外注册商购买 `.com` 约几十元/年(以注册商实时价为准),CNAME 到 GitHub Pages / Netlify 即可,无需 ICP 备案,可直接 HTTPS;但不保证微信侧不再出现任何提示,且大陆访问速度取决于托管节点;② ICP 备案:审核本身免费,但腾讯云要求账号下有合格可备案云资源/授权码(个人账号需满足条件,具体以腾讯云备案控制台为准),周期数周;备案后走 EdgeOne Makers 可获大陆节点加速与合规性,但同样不保证消除微信安全机制提示;③ 结论:不为消除一次确认而盲目迁移,维持现状
+
+**② 改动(直接实施;不新增依赖、不新增外部请求、不改主站)**
+
+- ✅ **分享 metadata**(`src/data/invite.ts` 的 `ogCopy` + `app/invite/page.tsx`):标题「马宇航 & 黄茹茹｜我们的婚礼邀请函」、描述「从一顿饭开始的故事，今天想讲给你听。2027年5月3日，期待与你分享我们的幸福。」逐字落位;页面 `<title>`/description、OG(title/description/url `/invite/`/siteName/type/locale `zh_CN`/images `1200×630 image/jpeg`/alt)、Twitter `summary_large_image` 全覆盖
+- ✅ **分享封面重做**(`app/invite/opengraph-image.tsx`,1200×630):`public/photos/wedding/og.jpg` 裁 1200×424 置顶 + 奶油白底 + 香槟金细线 + 「WEDDING INVITATION」标签 + 双方姓名 58px + 主题 + 「2027.05.03 · 星期一 · 洛阳」+ 小面积喜庆红「囍」印章(1052,481,92×92);`scripts/postbuild-og.mjs` 转 JPEG q82 → `out/invite-og.jpg` **86108B / 1200×630**;`og:image` 为 HTTPS 绝对地址(由 `NEXT_PUBLIC_SITE_URL` 注入)
+- ✅ **邀请亲友入口 + 分享面板**:`app/invite/page.tsx` 在红底婚纱照(彩蛋)下方新增独立 section(小标签 + 标题 + 引子 + `<InviteShare />`);新增 `src/components/invite/InviteShare.tsx`(客户端;`createPortal` 到 `document.body`;`useDialogFocus` 焦点移入/Tab 循环/Esc/关闭还原;body 滚动锁;点遮罩关闭;`role="dialog" aria-modal="true"`;`aria-live` 状态;`role="alert"` 失败提示);面板标题「我们的幸福，想与你分享 ❤️」(320px 在逗号后换行,后半句含 ❤️ 不拆开);暖色奶油白 + 香槟金 + 小面积红「囍」点缀,无夸张弹窗/复杂动画
+  - ① **复制邀请文字**:`shareCopy.inviteText` 逐字 13 行(「亲爱的家人和朋友：」→「💌 马宇航 & 黄茹茹」);真实剪贴板写入(`navigator.clipboard.writeText`;非安全上下文降级隐藏 textarea + `execCommand("copy")`;失败显示 `role="alert"` 提示且不改写剪贴板);成功文案「邀请文字已复制」2.4s 后还原
+  - ② **复制邀请链接**:按访问域名选择(`shareTargetFor(window.location.hostname)`):GitHub Pages 域名 → `https://myh960427-code.github.io/invite/`;Netlify 域名 → `https://myh960427-wedding.netlify.app/invite/`;localhost/未知 → 回退 GH 主通道;链接以 `<wbr>` 只在 `/` 后断行便于阅读与长按选择
+  - ③ **婚礼邀请二维码**:`public/invite-qr-github.png` / `public/invite-qr-netlify.png`(656×656,QR version 4 / ECC Q / border 4 / 深色 `#1c1814` 白底,本地生成未引第三方接口),分别指向真实邀请函地址;面板内与链接同卡展示
+  - ④ **保存邀请海报**:`src/components/invite/share-poster.ts` 用现有婚纱照 `gallery[0]` 本地 Canvas 绘制 **1080×1920 JPEG(q0.92)** 海报(奶油底/金框/姓名/主题/日期/地点/二维码/「长按识别二维码 · 查看邀请函」),不虚构人物、无外部请求、Canvas 导出自动不带元数据;海报视图支持长按保存提示 + `<a download="马宇航-黄茹茹-婚礼邀请函.jpg">` 下载按钮 + 返回/重试
+  - ⑤ **手动分享指引**:虚线框「在微信里分享」+「点右上角 ··· → 发送给朋友 / 分享到朋友圈」;不伪造微信原生分享/JS-SDK(项目无公众号 AppID,不虚构签名/接口/付费服务)
+  - ⑥ 分享行动触发按钮文案「邀请亲友」→ 面板;数据配置集中在 `src/data/invite.ts` 的 `shareCopy` / `shareTargetFor`
+
+**② 验证(2026-12-26,最终构建产物)**
+
+- ✅ `npm run lint` 0 错;`NEXT_PUBLIC_SITE_URL=https://myh960427-code.github.io npm run build` 成功;`out/invite-og.jpg` 86108B 1200×630;封面 HTTP 检查 200 `image/jpeg`
+- ✅ 新增 `.preview/share-check.mjs`(本地 ignored) **119/119 全过**:静态 HTML meta 逐字核对;本地 CDP 390×844 打开面板/Portal 挂载 body/滚动锁/焦点移入/预览文字与 brief 逐字一致/链接/二维码 656×656/无溢出;真实 `navigator.clipboard.readText()` 读回「邀请文字」「邀请链接」(Windows CRLF→LF 归一)一致、按钮 2.4s 还原;Tab 循环、Shift+Tab、Esc、点遮罩关闭、关闭后焦点回触发按钮;海报 1080×1920 dataURL + download 属性 `马宇航-黄茹茹-婚礼邀请函.jpg`;剪贴板降级(`navigator.clipboard` 置 undefined)仍可复制;复制失败时 `role="alert"` 且剪贴板未被改写;reduced-motion;6 视口 320×568 / 360×740 / 375×812 / 390×844 / 768×1024 / 1440×900 无横向溢出/在视口内;Netlify HTTPS 域名映射(本地自签 + host resolver)下二维码指向 `/invite-qr-netlify.png`、链接与复制的邀请文字/链接为 Netlify 地址;GitHub Pages HTTPS 域名映射下为 GH 地址;微信 UA `MicroMessenger/8.0.50` 下面板/软文/海报正常;全程第三方请求 0
+- ✅ **二维码独立解码**(zxing-cpp 3.2.2,与生成器 qrcode 相互独立):面板实拍截图(320/390/1440 视口、微信 UA、Netlify 面板)与导出的海报 JPEG(GH / Netlify / 微信 UA)全部识别出正确邀请函 URL;`public/invite-qr-*.png` 656×656 解码正确
+- ✅ 对比度 18 组 UI 配色全部 ≥4.5:1(最低 4.63);触控目标 ≥24px(关闭按钮 40×40,主按钮 h-11/h-12)
+- ✅ 回归未破坏既有功能:`check-invite-copy` 6 视口 overflow 0 / 全绿 / consoleErrors 0;`invite-interact` 桌面 15/15 + 移动 15/15 console 0;`sunset-check` 桌面/手机视频播放 + reduced 海报正常
+- ✅ 截图目检 `.preview/share-shot.mjs`:390 移动面板、1440 桌面面板、320 窄屏、海报视图、Netlify/微信 UA 截图无遮挡/无溢出
+- ⚠️ **微信限制如实说明**:以上微信环境均为 `MicroMessenger` UA 模拟 + 同源 HTML 检查,**不是真实微信客户端**;微信是否展示分享卡片、以何种样式展示由微信客户端决定,必须在真实微信中发送链接测试;不能用「前端已消除继续访问提示」之类的说法
+- ✅ 线上现状:两条通道仍为旧版(标题「黄茹茹 & 马宇航 · 婚礼邀请函」、旧 85190B 封面),本次改动尚未上线
+
+**③ 踩坑(编号接 53,勿回退)**
+
+- 54. **framer-motion 入场 `transform` 会劫持后代 `position: fixed`**:分享面板最初渲染在 `RevealItem`(motion.div,入场动画带 transform)内部,导致 `fixed inset-0` 相对该祖先定位,面板被压扁/漂移(实测 390px 视口 rect x=42 w=305、1440px w=331)→ 弹层一律 `createPortal(..., document.body)`(灯箱等既有弹层同理)
+- 55. **Windows 剪贴板把 `\n` 规范化为 `\r\n`**:验收读回必须 CRLF→LF 归一后再逐字比对;`navigator.clipboard` 只在安全上下文可用(http 局域网 IP 下为 undefined)→ 必须有隐藏 textarea + `execCommand("copy")` 降级;复制失败测试要在恢复 `navigator.clipboard` 后再读剪贴板
+- 56. **HSTS preload 域名本地映射测试**:`*.netlify.app` / `*.github.io` 在 Chrome 中被强制 HTTPS,本地 `--host-resolver-rules` 映射必须配本地 HTTPS 服务(自签证书 SAN 含域名)+ `--ignore-certificate-errors`;且系统代理会拦截映射域名的 CONNECT 导致 `net::ERR_CONNECTION_CLOSED` → Chrome 加 `--no-proxy-server`;`openssl -subj` 在 Git Bash 下需 `MSYS_NO_PATHCONV=1`
+- 57. **Node 子进程里的 `python` 是 3.7.9**:zxing-cpp 3.2.2 需要 Python 3.12 → 解码脚本用 `py -3` 启动(`.preview/decode-qr.py` 已内置 `.preview/pylib` sys.path)
+- 58. **`.invite-root { scroll-behavior: smooth }` 干扰 CDP 点击**:验收脚本 `scrollByText` 需 `scrollIntoView({ behavior: "instant" })` + 等待 ~400ms 后重测 `getBoundingClientRect()` 再派发鼠标事件;360px 单行断言需减去上下 padding 再和 `line-height` 比较
+- 59. **微信「继续访问」不是前端能消除的**:不得用 UA 分流、隐藏链接、伪跳转、恶意中转绕过微信安全机制;前端只做标准 OG/分享面板/复制文案/二维码/海报,是否出卡片与是否出现安全提示由微信客户端决定,必须真机测试并如实说明
+- 60. **二维码本地生成 + 独立解码**:`.preview/make-qr.py`(qrcode 8.3.1 + Pillow)生成,`zxing-cpp` 独立识别验证;不要提交 `.preview/`、Python 库或原图
+
+**④ 交付状态(2026-12-26,未提交/未推送/未部署)**
+
+- 工作区改动:`M app/invite/opengraph-image.tsx`、`M app/invite/page.tsx`、`M src/data/invite.ts`;新增 `src/components/invite/InviteShare.tsx`、`src/components/invite/share-poster.ts`、`public/invite-qr-github.png`、`public/invite-qr-netlify.png`(另 PROGRESS.md 本次文档更新)
+- **未执行** `git commit` / `git push` / `npm run deploy:netlify`,线上仍是 `6d4b268` 版本;待用户确认上线后:① `git add -A && git commit && git push origin master`(GH Actions 自动部署)② `npm run deploy:netlify`(邀请函/OG 改动必须同步部署备用通道,RSVP 正式提交走这里)③ 双通道线上验证(标题/描述/`og:image`、新封面 86108B、二维码与分享面板 JS、`verify-live`/`verify-wx`)④ 用户在真实微信里测试分享卡片与是否有「继续访问」提示
+- 遗留/可选:自定义域名或 ICP 备案(见 ①,不强制);真实微信客户端测试;后续如需公众号 JS-SDK 自定义分享需认证公众号 + 后端签名,当前不做也不虚构
+
 ## 待办 / 可选增强
 
 - [x] ~~婚礼邀请函 `/invite` 待补的婚礼具体开席时间~~(2026-12-26 落位:**午宴 11:18 开席**,`invite.timeNote` = 「11:18 开席」、TIME 项已去 `pending`;婚期 2027-05-03、午宴地点「礼豫东方宴宾客中心(704 青创园店)」+ 高德导航链接均已落位,页面已无「待定/待补」标签)
 - [x] ~~2026-12-26 全部改动上线~~(提交 `6d4b268`,GitHub Actions #14 success,Netlify 已部署,双通道线上验证通过;见 2026-12-26 里程碑 ③)
+- [ ] **微信分享体验升级(2026-12-26 本地完成,未提交/未推送/未部署)**:OG 标题/描述/1200×630 封面已重做,邀请亲友分享面板(复制邀请文字/复制链接/二维码/保存海报/微信手动分享指引)+ Portal 修复 + 119/119 验收全过;待用户确认后上线(GH push + `npm run deploy:netlify`)并在**真实微信**测试分享卡片与是否有「继续访问」提示(本机只能 UA 模拟,无法确认真实微信行为;不保证、也不宣称前端已消除微信安全提示)
+- [ ] 待用户决策(可选,不强制):是否购买自定义域名(境外约几十元/年,免备案,但不保证微信侧提示消失)或做 ICP 备案(审核免费但腾讯云需合格付费云资源/授权码,周期数周,备案后走 EdgeOne 大陆加速,同样不保证消除微信安全机制提示);当前保留 GitHub Pages + Netlify 双通道不变
 - [ ] 可选:邀请函 `invite.gallery` 增删照片/改配文;真机 iPhone 看 `http://192.168.0.103:3000/invite`(IP 以 dev 日志 Network 为准);部署后 OG 需 `NEXT_PUBLIC_SITE_URL`
 - [ ] 仍挂起:用户早先说「把图片一股脑丢给你自动选图/配文加到主站」被婚纱照邀请函需求取代,主站相册/Story 照片尚未落
 - [x] ~~按 Design System 统一改造全站视觉~~(2a 完成,2026-12-19)

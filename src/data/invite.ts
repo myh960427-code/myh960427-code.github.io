@@ -349,8 +349,96 @@ export const countdownCopy = {
 /* ---------- 分享卡(OG / metadata) ---------- */
 
 export const ogCopy = {
-  title: `${invite.bride} & ${groomName} · 婚礼邀请函`,
-  description: `2027 年 5 月 3 日（${weddingWeekday}），洛阳。${groomName}与${invite.bride}举行婚礼，诚邀您拨冗莅临，见证我们把日子过成了「我们」。`,
+  /** 微信/OG 分享标题(2026-12-26 用户指定,逐字保留:新郎在前,全角竖线) */
+  title: `${groomName} & ${invite.bride}｜我们的婚礼邀请函`,
+  /** 微信/OG 分享描述(2026-12-26 用户指定,逐字保留) */
+  description: "从一顿饭开始的故事，今天想讲给你听。2027年5月3日，期待与你分享我们的幸福。",
   /** OG 图片里会渲染到的汉字(供字体子集用);拉丁字母与数字在 opengraph-image.tsx 里另拼 */
-  chars: `${invite.bride}${groomName}婚礼邀请函二〇二七年五月三日星期一`,
+  chars: `${groomName}${invite.bride}婚礼邀请函囍`,
+}
+
+/* ---------- 邀请亲友 / 分享这份喜悦 ---------- */
+
+/**
+ * 分享面板与站内海报文案(2026-12-26 新增)。
+ * 说明:项目没有微信公众号 JS-SDK(也不伪造 AppID / 签名 / 接口),分享走标准 Web:
+ * 复制邀请文字、复制链接、二维码、保存海报,并明确提示在微信里手动转发。
+ */
+export const shareCopy = {
+  label: "SHARE THE JOY",
+  title: "把这份喜悦，分享给想见的人",
+  intro: "邀请亲友，一起见证我们的好日子。",
+  /** 页面上的唤起按钮 */
+  trigger: "邀请亲友",
+  triggerNote: "分享这份喜悦，让想见的人收到邀请",
+  /** 分享面板标题(2026-12-26 用户指定,逐字保留,含 ❤️) */
+  panelTitle: "我们的幸福，想与你分享 ❤️",
+  /** 邀请文字(2026-12-26 用户指定,逐字保留:段落之间的空行、全角标点与末尾署名都算) */
+  inviteText: [
+    "亲爱的家人和朋友：",
+    "",
+    "我们要结婚啦！❤️",
+    "",
+    "从一次相遇，到决定共度余生，这一路有很多值得珍藏的小故事。",
+    "",
+    "2027年5月3日，我们想邀请你来洛阳，和我们一起分享这份喜悦。",
+    "",
+    "特意准备了一份小小的电子请柬，里面有我们的故事、照片，还有很多想对你说的话。",
+    "",
+    "点开看看吧，期待婚礼那天见到你！",
+    "",
+    `💌 ${groomName} & ${invite.bride}`,
+  ].join("\n"),
+  textTitle: "邀请文字",
+  copyText: "复制邀请文字",
+  copyTextDone: "邀请文字已复制",
+  linkTitle: "婚礼邀请链接",
+  copyLink: "复制婚礼邀请链接",
+  copyLinkDone: "邀请链接已复制",
+  qrTitle: "婚礼邀请二维码",
+  qrNote: "微信扫一扫，或长按识别二维码，打开我们的电子请柬。",
+  posterTitle: "保存邀请海报",
+  posterNote: "海报里有我们的婚纱照、婚期和二维码，长按即可保存。",
+  posterButton: "保存邀请海报",
+  posterGenerating: "正在生成海报…",
+  posterLongPress: "长按图片保存到相册",
+  posterLongPressNote: "微信里长按图片 → 保存图片 / 发送给朋友",
+  posterDownload: "下载海报",
+  posterBack: "返回",
+  posterRetry: "再试一次",
+  posterError: "海报没有生成成功，请稍后再试，或直接保存二维码。",
+  posterFile: `${groomName}-${invite.bride}-婚礼邀请函.jpg`,
+  copyFailed: "复制没有成功，请长按选择上面的文字手动复制。",
+  manualTitle: "在微信里分享",
+  manualStep: "点右上角 ··· → 发送给朋友 / 分享到朋友圈",
+  manualNote: "网页无法直接打开微信转发面板；把上面的文字、链接、二维码或海报发给亲友就可以啦。",
+  /** 海报上的落款信息(均来自本文件里已核对的真实信息) */
+  posterQrCaption: "长按识别二维码 · 查看邀请函",
+} as const
+
+/**
+ * 正式邀请函地址与二维码(按当前域名选择):
+ * - GitHub Pages 主通道 → 主通道地址与二维码;
+ * - Netlify 备用通道 → Netlify 地址与二维码(该域名下赴宴确认可直接提交);
+ * - 本地预览 / 未知域名 → 回退主通道正式地址。
+ * 二维码为两张静态 PNG(qrcode 本地生成,zxing-cpp 解码校验,见 .preview/make-qr.py),
+ * 分别编码下面两个真实的 HTTPS 邀请函地址。
+ */
+const shareUrlByHost: Record<string, string> = {
+  "myh960427-code.github.io": "https://myh960427-code.github.io/invite/",
+  "myh960427-wedding.netlify.app": "https://myh960427-wedding.netlify.app/invite/",
+}
+const shareQrByHost: Record<string, string> = {
+  "myh960427-code.github.io": "/invite-qr-github.png",
+  "myh960427-wedding.netlify.app": "/invite-qr-netlify.png",
+}
+/** 主通道正式地址(未知域名回退用) */
+export const shareFallbackUrl = shareUrlByHost["myh960427-code.github.io"]
+export const shareFallbackQr = shareQrByHost["myh960427-code.github.io"]
+
+export function shareTargetFor(hostname: string): { url: string; qr: string } {
+  return {
+    url: shareUrlByHost[hostname] ?? shareFallbackUrl,
+    qr: shareQrByHost[hostname] ?? shareFallbackQr,
+  }
 }
