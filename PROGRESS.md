@@ -496,6 +496,10 @@
 - ✅ 用户放入 `public/audio/终于等到你-张靓颖#1B4Yo.mp3` → 因 `#` 会被 URL 当作 fragment 截断,重命名为 `public/audio/bgm.mp3`(MP3 320kbps 44.1kHz,11.8MB,时长 4:55)
 - ✅ `src/data/invite.ts` 的 `music`:`src: "/audio/bgm.mp3"`、`title: "《终于等到你》— 张靓颖"` → 邀请函右上角音乐按钮生效(不自动播放,点击播放/暂停,循环,`preload="none"`)
 - ✅ 验证:`tsc --noEmit` 0 错;`npm run build` 成功且 `out/audio/bgm.mp3` 存在;静态产物实测音乐按钮 6/6(渲染/右上角 44×44/初始暂停/点击播放 currentTime 前进/暂停还原),`invite-interact` 桌面 15/15、console 0 问题
+- ✅ **上线(2026-12-26)**:`43ccc63`(音乐 + 交付链接文档,含原版 320kbps 音频)+ `ce36a73`(音频压至 96kbps,11.8MB→3.5MB)已推 master;GitHub Actions #9/#10 success;`npm run deploy:netlify` 完成(含表单注入 `form-name='wedding-rsvp'` 正常)
+- ✅ 线上验证:两条通道 `/invite/` 200、标题与 `og:image` 指向各自域名、页面含音乐按钮(`播放背景音乐：《终于等到你》— 张靓颖`)与 `/audio/bgm.mp3`;音频 200(GitHub Pages `audio/mp3` 完整 3,543,503B;Netlify `audio/mpeg` Content-Length 3,543,503 且 `Accept-Ranges: bytes`);微信 UA 模拟正常;`verify-live` consoleErrors 0 / badResponses 0(GH Pages 无 hud 脚本;Netlify failedRequests 1 为 `net::ERR_ABORTED`,非 4xx)
+- 📌 备注:原版 320kbps 备份在本地 `materials/04-音乐/终于等到你-张靓颖-原版320k.mp3`(未入库);转码用本机 B 站自带 ffmpeg(`AppData/Roaming/bilibili/ffmpeg/ffmpeg.exe`,含 libmp3lame)
+- 53. **国内直连大文件实测 ~30KB/s**:320kbps MP3(需 ~40KB/s)会边播边卡 → 背景音乐压到 96kbps(3.5MB,需 ~12KB/s)留余量;Netlify 慢速连接约 60s 会在 ~2MB 断开(curl exit 18),但支持 `Accept-Ranges` 浏览器可分段续传,主通道 GitHub Pages 可完整下载
 
 ## 待办 / 可选增强
 
