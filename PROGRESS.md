@@ -481,9 +481,9 @@
 - 51. **Netlify 新体验站点默认 `processing_settings.ignore_html_forms: true`(表单检测关闭)**:部署 HTML 中 data-netlify 表单保持原样不被注入 form-name,POST 一律 404;`updateSite` API 的 schema 不含该字段、无法通过 API 开启;**必须在控制台 Forms 面板手动开启一次后重新部署**(开启后 Netlify 扫描部署产物并注入 `<input type=hidden name=form-name>`)
 - 52. **GitHub push 需仓库级代理**:本机代理软件非全局模式时 push 报「Connection was reset」;`git config http.proxy http://127.0.0.1:7890`(仓库级)解决
 
-**④ 待用户(仅 1 步)**
+**④ 已完成的最后一步(2026-12-26)**
 
-- ⏳ **开启 Netlify 表单检测**(一次性):登录 app.netlify.com → 项目 **myh960427-wedding** → 左侧 **Forms** → 按面板引导开启表单检测 → 告诉我,我重跑 `npm run deploy:netlify` 完成注册。开启前正式域名下提交会 404,开启并重新部署后即正常
+- ✅ **Netlify 表单检测已开启并完成注册**:用户在控制台 Forms 面板开启后重新部署(deploy `6b2f75a9`),`ignore_html_forms: false` 生效;线上 HTML 已注入 `form-name` 隐藏字段,表单 **wedding-rsvp**(id `6b2f75bf37b8ec9240b15007`)已注册;**POST 测试提交返回 200 且 `submission_count: 1`**,端到端全通。正式域名下「好,我会来」展开真实表单(姓名/同行人数/祝福/手机号),非 netlify 域名优雅降级为「打开正式邀请函」链接。测试提交(「测试-请删除」)可在控制台 Forms 面板删除
 - 可选:背景音乐曲目放入 `public/audio/` 并在 `src/data/invite.ts` 填 `music: { src, title }` 即启用音乐按钮(无需改代码)
 
 ## 待办 / 可选增强
