@@ -453,6 +453,39 @@
 - Turbopack 构建时 autoprefixer 报 `block.slice is not a function` → postcss.config.js 显式传 `overrideBrowserslist: ["defaults", "not dead"]`
 - `next lint` 已从 Next 16 移除 → lint 脚本改为 `tsc --noEmit`
 
+### 2026-12-26 · 邀请函最终产品级打磨(RSVP 真实化 + 电影感 + 微信端)
+
+**① 改动(用户 9 项要求,备份 tag `backup/pre-polish-20261226`)**
+
+- ✅ RSVP 从纯前端假互动升级为真实赴宴确认:点「好,我会来」→ 展开表单(姓名必填/同行人数按钮组/祝福/手机号选填)→ 同源 AJAX POST 到 Netlify Forms(form-name=`wedding-rsvp`);非 `*.netlify.app` 域名(如 GitHub Pages 镜像)优雅降级为正式链接提示卡;localStorage 防重复打扰;页面底部藏静态 `data-netlify="true"` 注册表单
+- ✅ 相册电影感:照片 IntersectionObserver 逐张淡入上移(1.1s 缓动,同 Reveal 视觉语言),前 2 张 eager 其余 lazy + `decoding=async`;灯箱图 eager 消除 LCP 警告
+- ✅ 时间线↔相册视觉关联:「婚纱照」节点加「往下,看照片」锚点(带 ↓ 动效),相册 section `id="gallery"` + 顶部时间线延续装饰(竖线+节点圆点),页内锚点平滑滚动(减动效时直跳)
+- ✅ 倒计时补全三态:婚礼前「距离婚礼还有 N 天」/ 当天「就是今天」/ 已过「婚礼已于 2027.05.03 举行」
+- ✅ 新增配置驱动背景音乐 `InviteMusic`(右上角悬浮圆钮,避开安全区;`invite.ts` 的 `music.src` 留空不渲染;不自动播放)
+- ✅ 微信/移动端:`layout.tsx` 加 viewport export(`viewportFit=cover` + 双明暗 themeColor)、表单输入 16px 防 iOS 缩放、去 tap-highlight、iOS 表单外观重置
+- ✅ `deploy-netlify.mjs` 修复:SITE_URL 同时注入 netlify-cli 部署步骤(见踩坑 50)
+
+**② 验证(2026-12-26)**
+
+- ✅ `tsc --noEmit` 0 错误;构建 0 警告;`.preview/invite-interact.mjs` 桌面+移动各 15/15(灯箱焦点/循环/RSVP 降级卡),console 0 问题
+- ✅ 微信 UA 模拟(`verify-wx.mjs`)正常;`test-dates.mjs` 22/22;倒计时 128 天正确(2026-12-26→2027-05-03)
+- ✅ GalleryReveal 实测:视口外 opacity 0 → 滚动后 1(逐张错落入场)
+- ✅ 线上 Netlify:invite 200、og:image 修复为 `https://myh960427-wedding.netlify.app/invite-og.jpg`、viewport/锚点/注册表单位置正确、`verify-live.mjs` 0 console 错误 0 失败请求
+- ✅ 线上照片抽查 6 张全 200(verify-live 的「9/12 broken」为懒加载未滚动误报:12-3 首屏=9 张 lazy 未触发)
+- ✅ GitHub Pages 主通道:`443a00f` 已 push(仓库已配 http.proxy 127.0.0.1:7890)
+
+**③ 踩坑(编号接 51,勿回退)**
+
+- 49. **Tailwind 主题扩展 `transitionDuration` 后,带小数的任意时长/缓动类(如 `duration-[1.1s]`)被判歧义丢弃**:构建 warn「ambiguous and matches multiple utilities」且产物 CSS 无该类 → 过渡参数改用内联 style
+- 50. **`netlify deploy` 检测到 netlify.toml 的 `[build]` 会自动重跑 `npm run build` 覆盖 out/**:SITE_URL 只注入本地构建步骤不够,必须同样注入 deploy 步骤,否则上传产物 og:image 回退 localhost
+- 51. **Netlify 新体验站点默认 `processing_settings.ignore_html_forms: true`(表单检测关闭)**:部署 HTML 中 data-netlify 表单保持原样不被注入 form-name,POST 一律 404;`updateSite` API 的 schema 不含该字段、无法通过 API 开启;**必须在控制台 Forms 面板手动开启一次后重新部署**(开启后 Netlify 扫描部署产物并注入 `<input type=hidden name=form-name>`)
+- 52. **GitHub push 需仓库级代理**:本机代理软件非全局模式时 push 报「Connection was reset」;`git config http.proxy http://127.0.0.1:7890`(仓库级)解决
+
+**④ 待用户(仅 1 步)**
+
+- ⏳ **开启 Netlify 表单检测**(一次性):登录 app.netlify.com → 项目 **myh960427-wedding** → 左侧 **Forms** → 按面板引导开启表单检测 → 告诉我,我重跑 `npm run deploy:netlify` 完成注册。开启前正式域名下提交会 404,开启并重新部署后即正常
+- 可选:背景音乐曲目放入 `public/audio/` 并在 `src/data/invite.ts` 填 `music: { src, title }` 即启用音乐按钮(无需改代码)
+
 ## 待办 / 可选增强
 
 - [ ] **婚礼邀请函 `/invite`(2026-12-20 已出预览;新郎姓名「马宇航」已补、文案已故事化改版)待用户补 2 项**(改 `src/data/invite.ts` 即可):① 婚礼时间(`invite.timeNote` + `details` 的 TIME 项改 title/sub 并删 `pending: true`);② 婚礼场地(`invite.venueNote` + VENUE 项同上)
