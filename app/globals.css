@@ -276,3 +276,24 @@ html:has(.invite-root) body {
     font-size: 12px;
   }
 }
+/* 移动端细节:去掉点按闪蓝(微信内置浏览器同样生效),表单控件去掉 iOS 默认外观 */
+.invite-root,
+.invite-root button,
+.invite-root a {
+  -webkit-tap-highlight-color: transparent;
+}
+.invite-root input,
+.invite-root textarea {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 3px;
+}
+/* 时间线「往下,看照片」等页内锚点:平滑滚动到相册;偏好减少动效者直接跳转 */
+.invite-root {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  .invite-root {
+    scroll-behavior: auto;
+  }
+}

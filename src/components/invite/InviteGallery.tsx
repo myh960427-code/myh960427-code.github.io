@@ -1,11 +1,78 @@
 "use client"
 
 import Image from "next/image"
-import { useCallback, useRef, useState, type KeyboardEvent } from "react"
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { gallery } from "@/data/invite"
 import { useDialogFocus } from "@/hooks/use-dialog-focus"
 import { cn } from "@/lib/utils"
+
+/**
+ * 单张照片的滚动入场:进入视口后淡入上移。
+ * 用 IntersectionObserver 而非 framer 的 whileInView,与页面其余 Reveal 视觉同语言
+ * (同为 1.1s 缓动上移),但独立于 Reveal 的批量 stagger,让照片逐张浮现。
+ * prefers-reduced-motion 时直接显示,无动画。
+ */
+function GalleryReveal({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode
+  className?: string
+  delay?: number
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShown(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.08 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  return (
+    <div
+      ref={ref}
+      /* 过渡参数用内联样式:tailwind 主题扩展了 transitionDuration 后,
+         带小数的任意时长/缓动类会被判为歧义丢弃(构建有警告、产物无该类) */
+      style={{
+        transitionDelay: `${delay}ms`,
+        transitionProperty: "opacity, transform",
+        transitionDuration: "1.1s",
+        transitionTimingFunction: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        willChange: "transform",
+      }}
+      className={cn(
+        shown ? "translate-y-0 opacity-100" : "translate-y-7 opacity-0",
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
+}
 
 /**
  * 婚纱照相册:错落网格(通栏大图 + 两列并排)+ 点击放大灯箱。
@@ -39,35 +106,41 @@ export function InviteGallery() {
     <>
       <div className="grid grid-cols-2 gap-2.5 md:gap-4">
         {gallery.map((p, i) => (
-          <figure
+          <GalleryReveal
             key={p.src}
+            delay={(i % 2) * 80}
             className={cn("flex flex-col", p.span === "full" ? "col-span-2" : "col-span-1")}
           >
-            <button
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`查看大图：${p.alt}`}
-              className="group relative block w-full overflow-hidden rounded-[3px] bg-[#ece4d6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a6a3e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf6ef]"
-            >
-              <Image
-                src={p.src}
-                alt={p.alt}
-                width={p.width}
-                height={p.height}
-                sizes={
-                  p.span === "full"
-                    ? "(min-width: 1024px) 960px, 100vw"
-                    : "(min-width: 1024px) 472px, 50vw"
-                }
-                className="h-auto w-full object-cover transition-transform duration-1000 ease-expo group-hover:scale-[1.025]"
-              />
-            </button>
-            {p.caption && (
-              <figcaption className="mt-3 text-center font-display-cn text-[13px] tracking-[0.18em] text-[#5f5648] md:text-sm">
-                {p.caption}
-              </figcaption>
-            )}
-          </figure>
+            <figure className="flex flex-col">
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={`查看大图：${p.alt}`}
+                className="group relative block w-full overflow-hidden rounded-[3px] bg-[#ece4d6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a6a3e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf6ef]"
+              >
+                <Image
+                  src={p.src}
+                  alt={p.alt}
+                  width={p.width}
+                  height={p.height}
+                  sizes={
+                    p.span === "full"
+                      ? "(min-width: 1024px) 960px, 100vw"
+                      : "(min-width: 1024px) 472px, 50vw"
+                  }
+                  /* 前两张随首屏解析,其余进入视口附近再加载(与 GalleryReveal 的入场节奏配合) */
+                  loading={i < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                  className="h-auto w-full object-cover transition-transform duration-1000 ease-expo group-hover:scale-[1.025]"
+                />
+              </button>
+              {p.caption && (
+                <figcaption className="mt-3 text-center font-display-cn text-[13px] tracking-[0.18em] text-[#5f5648] md:text-sm">
+                  {p.caption}
+                </figcaption>
+              )}
+            </figure>
+          </GalleryReveal>
         ))}
       </div>
 
@@ -118,6 +191,7 @@ export function InviteGallery() {
               width={current.width}
               height={current.height}
               sizes="92vw"
+              loading="eager"
               onClick={(e) => e.stopPropagation()}
               className="max-h-[76svh] w-auto max-w-full rounded-[2px] object-contain"
             />

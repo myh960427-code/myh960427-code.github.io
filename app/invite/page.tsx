@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
 import Image from "next/image"
+import { ChevronDown } from "lucide-react"
 import { Reveal, RevealItem } from "@/components/effects/Reveal"
 import { DraftTag } from "@/components/ui/draft-tag"
 import { InviteCountdown } from "@/components/invite/InviteCountdown"
 import { InviteGallery } from "@/components/invite/InviteGallery"
+import { InviteMusic } from "@/components/invite/InviteMusic"
 import { InviteRsvp } from "@/components/invite/InviteRsvp"
 import {
   daysTogetherAtWedding,
@@ -68,6 +70,8 @@ export default function InvitePage() {
   const [quoteLine1, quoteLine2] = quote.text.split("，")
   return (
     <main className="invite-root min-h-dvh font-display-cn">
+      {/* 背景音乐开关:music.src 留空时不渲染(配置在 src/data/invite.ts) */}
+      <InviteMusic />
       {/* ============ 1 · 封面 ============ */}
       <section className="relative flex h-[100svh] min-h-[600px] flex-col overflow-hidden md:max-h-[1000px]">
         <div className="absolute inset-0">
@@ -297,6 +301,20 @@ export default function InvitePage() {
                       <p className="mt-1.5 text-[14px] leading-[1.9] tracking-[0.03em] text-[#5f5648] md:text-[15px]">
                         {item.text}
                       </p>
+                      {/* 节点内小链接:把「婚纱照」节点与下方相册连起来 */}
+                      {item.link && (
+                        <a
+                          href={item.link.href}
+                          className="group mt-3 inline-flex items-center gap-1.5 text-[12px] tracking-[0.2em] text-[#8a6a3e] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a6a3e]"
+                        >
+                          {item.link.label}
+                          <ChevronDown
+                            aria-hidden
+                            strokeWidth={1.5}
+                            className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5"
+                          />
+                        </a>
+                      )}
                     </RevealItem>
                   </Reveal>
                 </div>
@@ -332,8 +350,15 @@ export default function InvitePage() {
       </section>
 
       {/* ============ 6 · 婚纱照 ============ */}
-      <section className="px-4 py-20 md:px-6 md:py-28">
+      <section id="gallery" className="scroll-mt-6 px-4 py-20 md:px-6 md:py-28">
         <div className="mx-auto max-w-[960px]">
+          {/* 时间线的延续:上一段「婚纱照」节点的「往下,看照片」指到这里 */}
+          <div aria-hidden className="mx-auto flex w-px flex-col items-center gap-2 pb-12">
+            <span className="h-14 w-px bg-gradient-to-b from-transparent to-[#dcd0bb]" />
+            <span className="h-[7px] w-[7px] rounded-full bg-[#c2ab84]" />
+            <span className="h-8 w-px bg-gradient-to-b from-[#dcd0bb] to-transparent" />
+          </div>
+
           <Reveal stagger={0.1} className="flex flex-col items-center text-center">
             <RevealItem>
               <p className="inv-label">{gallerySection.label}</p>
@@ -378,6 +403,8 @@ export default function InvitePage() {
                   width={sealPhoto.width}
                   height={sealPhoto.height}
                   sizes="(min-width: 640px) 420px, 90vw"
+                  loading="lazy"
+                  decoding="async"
                   className="h-auto w-full"
                 />
               </div>
@@ -413,6 +440,15 @@ export default function InvitePage() {
           </span>
         </p>
       </footer>
+
+      {/* Netlify Forms 静态注册表单:部署时 Netlify 扫描 HTML 里的 data-netlify 表单并启用。
+          真实提交走 InviteRsvp 里的同源 fetch,这里只负责注册、不参与交互。 */}
+      <form name={rsvp.formName} data-netlify="true" hidden>
+        <input type="text" name="name" />
+        <input type="text" name="party" />
+        <textarea name="wish" />
+        <input type="tel" name="phone" />
+      </form>
     </main>
   )
 }

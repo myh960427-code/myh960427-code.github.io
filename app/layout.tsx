@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 import { ThemeProvider } from "@/components/layout/ThemeProvider"
 import "./globals.css"
@@ -30,6 +30,18 @@ export const metadata: Metadata = {
     description: "有一封信,写了很多年,等你拆开。",
     images: ["/og.png"],
   },
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  /* iOS Safari / 微信内置浏览器:允许内容顶到刘海与圆角屏幕边缘,由页面自行留安全区 */
+  viewportFit: "cover",
+  /* 状态栏颜色跟随系统明暗:浅色取邀请函奶油底,深色取主站炭黑 */
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf6ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#171411" },
+  ],
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

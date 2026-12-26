@@ -102,6 +102,8 @@ export interface InviteStoryItem {
   text: string
   /** 终点节点(婚礼当天)高亮 */
   highlight?: boolean
+  /** 节点内的小链接(如「婚纱照」节点指向下方相册,形成时间线与照片的视觉关联) */
+  link?: { label: string; href: string }
 }
 
 export const story: InviteStoryItem[] = [
@@ -134,6 +136,7 @@ export const story: InviteStoryItem[] = [
     date: "2026.11",
     title: "婚纱照",
     text: "八月蹲群抢名额，十月一起挑婚纱，十一月等来照片——「以后」的样子，比想象中还要好看。",
+    link: { label: "往下，看照片", href: "#gallery" },
   },
   {
     date: "2027.05.03",
@@ -257,14 +260,67 @@ export const sealPhoto = {
   caption: "P.S. 红底的这一张，是官方预告",
 }
 
-/* ---------- 结尾 RSVP ---------- */
+/* ---------- 结尾 RSVP(真实赴宴确认) ---------- */
 
 export const rsvp = {
   label: "SEE YOU THERE",
   title: "这一次，换我们等你。",
+  /** 收起状态下的唤起按钮 */
   button: "好，我会来",
-  accepted: "那就 5 月 3 日见",
-  acceptedNote: "说好了，不见不散。",
+  /**
+   * 赴宴确认表单:通过 Netlify Forms 收集(平台原生、零依赖)。
+   * 仅在 *.netlify.app 域名下真实提交;其他域名(如 GitHub Pages 镜像)优雅降级为提示正式链接。
+   * 数据到 Netlify 控制台 Forms 面板查看、下载 CSV、配邮件通知。
+   */
+  formName: "wedding-rsvp",
+  formIntro: "轻轻一点，告诉我们你会来。",
+  nameLabel: "你的名字",
+  namePlaceholder: "怎么称呼你",
+  partyLabel: "同行人数",
+  partyOptions: ["1 人", "2 人", "3 人", "4 人", "5 人及以上"],
+  wishLabel: "想对我们说的话",
+  wishPlaceholder: "一句祝福就好，我们都会认真看",
+  phoneLabel: "手机号",
+  phonePlaceholder: "方便提前联系你（选填）",
+  submitLabel: "确认赴宴",
+  submittingLabel: "正在送出…",
+  /** 提交成功后替换表单区的文案 */
+  doneTitle: "已收到你的赴宴确认",
+  doneNote: "说好了，5 月 3 日见。",
+  errorNote: "没有送出成功，请检查网络后重试。",
+  /** 非 Netlify 域名下的降级提示(正式链接为 Netlify 地址) */
+  fallbackNote: "此链接无法直接提交，请点下方正式邀请函链接确认赴宴",
+  fallbackLinkLabel: "打开正式邀请函",
+  fallbackLink: "https://myh960427-wedding.netlify.app/invite/",
+}
+
+/* ---------- 背景音乐(配置驱动) ---------- */
+
+export const music = {
+  /**
+   * 背景音乐地址:放入 public/audio/ 后填写,如 "/audio/bgm.mp3"。
+   * 留空 = 页面不渲染音乐按钮(当前静音发布,不加多余 UI)。
+   * 浏览器禁止自动播放,页面不会自行出声;播放需宾客点一下按钮,循环播放。
+   */
+  src: "",
+  /** 按钮的 aria-label(曲名,填了 src 后补上) */
+  title: "",
+}
+
+/* ---------- 倒计时区文案 ---------- */
+
+export const countdownCopy = {
+  /** 婚礼前:大字数字下方 */
+  daysLeftLabel: "距离婚礼还有",
+  dayUnit: "天",
+  metLabel: "相识第",
+  metUnit: "天",
+  /** 婚礼当天 */
+  todayTitle: "就是今天",
+  todayNote: "我们在这一天等你。",
+  /** 婚礼已过:显示「婚礼已于 x 举行」+ 相识天数 */
+  passedTitle: "婚礼已于",
+  passedNote: "举行 · 谢谢你的一路见证",
 }
 
 /* ---------- 分享卡(OG / metadata) ---------- */
