@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
 import Image from "next/image"
-import { ChevronDown } from "lucide-react"
+import { ChevronDown, MapPin } from "lucide-react"
 import { Reveal, RevealItem } from "@/components/effects/Reveal"
 import { DraftTag } from "@/components/ui/draft-tag"
 import { InviteCountdown } from "@/components/invite/InviteCountdown"
 import { InviteGallery } from "@/components/invite/InviteGallery"
 import { InviteMusic } from "@/components/invite/InviteMusic"
 import { InviteRsvp } from "@/components/invite/InviteRsvp"
+import { InviteSunsetBackdrop } from "@/components/invite/InviteSunsetBackdrop"
 import {
   daysTogetherAtWedding,
   details,
@@ -22,6 +23,7 @@ import {
   sealPhoto,
   story,
   storySection,
+  venue,
   weddingDigits,
   weddingDotted,
   weddingWeekday,
@@ -85,7 +87,7 @@ export default function InvitePage() {
           />
           {/* 顶部轻奶油渐层:让顶部小字在亮色建筑上也清晰 */}
           <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#faf6ef]/75 to-transparent" />
-          {/* 底部奶油渐层:与下一段无缝衔接,承载名字与日期 */}
+          {/* 底部奶油渐层:与下一段无缝衔接,承载名字与引子 */}
           <div className="absolute inset-x-0 bottom-0 h-[54%] bg-gradient-to-t from-[#faf6ef] via-[#faf6ef]/90 via-45% to-transparent" />
         </div>
 
@@ -103,12 +105,7 @@ export default function InvitePage() {
         <div className="relative z-10 mt-auto px-5 pb-9 text-center md:pb-14">
           <Reveal mode="mount" stagger={0.12} delay={0.15} className="flex flex-col items-center">
             <RevealItem>
-              <p className="text-[11px] tracking-[0.3em] text-[#8a6a3e] md:text-xs">
-                谨定于 {invite.cnDate}
-              </p>
-            </RevealItem>
-            <RevealItem>
-              <h1 className="mt-3 flex flex-wrap items-center justify-center gap-x-2.5 font-display-cn text-[30px] font-semibold leading-tight tracking-[0.14em] text-[#221e1a] md:gap-x-4 md:text-[52px]">
+              <h1 className="flex flex-wrap items-center justify-center gap-x-2.5 font-display-cn text-[30px] font-semibold leading-tight tracking-[0.14em] text-[#221e1a] md:gap-x-4 md:text-[52px]">
                 <span>{invite.bride}</span>
                 <span className="font-display text-[0.72em] font-normal italic tracking-normal text-[#8a6a3e]">
                   &amp;
@@ -120,23 +117,21 @@ export default function InvitePage() {
               </h1>
             </RevealItem>
             <RevealItem>
-              <p className="tabular mt-3 font-display text-[26px] tracking-[0.16em] text-[#221e1a] md:text-[36px]">
-                <span>{weddingDigits[0]}</span>
-                <span className="mx-1 text-[#b79a6c]">.</span>
-                <span>{weddingDigits[1]}</span>
-                <span className="mx-1 text-[#b79a6c]">.</span>
-                <span>{weddingDigits[2]}</span>
+              <p className="mt-5 font-display-cn text-[16px] font-semibold tracking-[0.3em] text-[#221e1a] md:text-[20px]">
+                {invitation.coverTitle}
               </p>
             </RevealItem>
             <RevealItem>
-              <p className="mt-1.5 text-[11px] tracking-[0.42em] text-[#6b6152] md:text-xs">
-                {weddingWeekday} · MONDAY
-              </p>
-            </RevealItem>
-            <RevealItem>
-              <p className="mt-4 text-[12px] tracking-[0.24em] text-[#6b6152] md:text-[13px]">
+              <p className="mt-3 text-[13px] tracking-[0.2em] text-[#6b6152] md:text-[14px]">
                 {invitation.coverLine}
               </p>
+            </RevealItem>
+            <RevealItem>
+              <ChevronDown
+                aria-hidden
+                strokeWidth={1.5}
+                className="mt-4 h-4 w-4 animate-bounce text-[#8a6a3e]"
+              />
             </RevealItem>
           </Reveal>
         </div>
@@ -173,7 +168,7 @@ export default function InvitePage() {
             <div className="font-display-cn text-[17px] leading-[2.15] tracking-[0.14em] text-[#221e1a] md:text-[19px]">
               <p>{invitation.formal[0]}</p>
               <p className="mt-1 font-semibold">
-                {invite.cnDate} · {weddingWeekday}
+                {invite.cnDate}·{weddingWeekday}
               </p>
               <p>{invitation.formal[1]}</p>
               <p className="mt-4">{invitation.formal[2]}</p>
@@ -215,7 +210,14 @@ export default function InvitePage() {
             </RevealItem>
           </Reveal>
 
-          <Reveal stagger={0.08} delay={0.1} className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-[4px] border border-[#dcd0bb] bg-[#dcd0bb] sm:grid-cols-3">
+          <Reveal
+            stagger={0.08}
+            delay={0.1}
+            className={cn(
+              "mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-[4px] border border-[#dcd0bb] bg-[#dcd0bb]",
+              details.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+            )}
+          >
             {details.map((d) => (
               <RevealItem key={d.key} className="flex flex-col items-center bg-[#f2ebde] px-4 py-7 text-center">
                 <p className="text-[10px] tracking-[0.34em] text-[#8a6a3e]">{d.key}</p>
@@ -226,6 +228,30 @@ export default function InvitePage() {
                 {d.pending && <DraftTag label="待定" className="mt-3" />}
               </RevealItem>
             ))}
+          </Reveal>
+
+          {/* 午宴地点与高德导航:地点已定(礼豫东方宴宾客中心 704 青创园店),午宴 11:18 开席 */}
+          <Reveal delay={0.16} className="mt-4">
+            <div className="flex flex-col items-center gap-4 rounded-[4px] border border-[#dcd0bb] bg-[#f2ebde] px-5 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
+              <div className="min-w-0">
+                <p className="text-[10px] tracking-[0.34em] text-[#8a6a3e]">午宴地点 · LUNCH VENUE</p>
+                <p className="mt-2 font-display-cn text-[16px] font-semibold tracking-[0.08em] text-[#221e1a]">
+                  {venue.name}（{venue.branch}）
+                </p>
+                <p className="mt-1.5 text-[12px] leading-relaxed tracking-[0.06em] text-[#6b6152]">
+                  {venue.address}
+                </p>
+              </div>
+              <a
+                href={venue.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#8a6a3e] px-5 text-[12px] tracking-[0.18em] text-[#8a6a3e] transition-colors duration-300 hover:bg-[#8a6a3e] hover:text-[#f5efe4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a6a3e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2ebde]"
+              >
+                <MapPin aria-hidden strokeWidth={1.5} className="h-3.5 w-3.5" />
+                {venue.mapLabel}
+              </a>
+            </div>
           </Reveal>
 
           <InviteCountdown wedding={invite.date} met={invite.met} />
@@ -325,8 +351,10 @@ export default function InvitePage() {
       </section>
 
       {/* ============ 5 · 引言(炭黑区块) ============ */}
-      <section className="bg-[#1c1814] px-6 py-24 text-center text-[#f5efe4] md:py-32">
-        <Reveal stagger={0.12} className="mx-auto flex max-w-[700px] flex-col items-center">
+      <section className="relative overflow-hidden bg-[#1c1814] px-6 py-24 text-center text-[#f5efe4] md:py-32">
+        {/* 当天回家路上的夕阳短片:淡化铺在文字背后,四周渐隐进炭黑底 */}
+        <InviteSunsetBackdrop />
+        <Reveal stagger={0.12} className="relative mx-auto flex max-w-[700px] flex-col items-center">
           <RevealItem>
             <Ornament tone="dark" />
           </RevealItem>

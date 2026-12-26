@@ -504,9 +504,46 @@
 - ✅ 自动播放验证:本地实测「允许自动播放」3/3(加载即播 / 点按钮暂停 / 不自动恢复)、「拦截自动播放(document-user-activation-required)」4/4(加载暂停 → 首次点击空白处自动开播 → 点按钮暂停 → 再点页面不恢复);`invite-interact` 15/15、console 0 问题
 - ✅ 自动播放已上线:GitHub Actions #12 success;`npm run deploy:netlify` 完成;两条通道线上 JS 均确认含 `WeixinJSBridgeReady` 自动播放逻辑
 
+### 2026-12-26 · 邀请函文案最终升级「把日子过成了我们」+ 午宴地点落位
+
+**① 改动(用户文案升级 brief 8 项必留素材 + 高德短链午宴地点;不重设计/不新增依赖/不删照片与功能)**
+
+- ✅ `src/data/invite.ts` 全站文案升级:封面只留名字 + 主题 `coverTitle`「把日子过成了我们」+ 引子 `coverLine`「往下看，听我们讲七件小事。」(加 lucide `ChevronDown` 滚动提示;用户反馈封面日期信息杂且与背景违和后,删掉封面「谨定于 日期 / 2027.05.03 / 星期一 · MONDAY」三行);邀请辞 `lead` 按用户最终指定 5 行与标点逐字保留(「新郎马宇航，新娘黄茹茹。」/「我们在洛阳举行婚礼」(无标点)/「从2022年10月1日相识，」(阿拉伯数字)/「我们把日子，过成了「我们」。」/「想请你来,见证我们的好日子。」(「来」后为半角逗号),每行 ≤14 字,360px+ 整行显示);`formal[3]` 改「来喝一杯我们的喜酒」,正式邀请段日期按用户文案渲染为「二〇二七年五月三日·星期一」(中点两侧无空格);邀请辞不写婚期,婚期只在 formal 与 THE DAY 出现
+- ✅ `storySection` 改「我们记得的那些小事 / 从初见那天说起吧。七件小事，按时间排好了。」;`story` 7 章全部重写:2022.10.01 初见 / 2026.01.01 一起跨进新的一年 / 2026.03 赛道上的陪伴 / 2026.05.02 订婚 / 2026.07.22 异地奔赴 / 2026.08–11 婚纱照 / 2027.05.03 走进婚姻(`highlight` 与「往下，看照片」→ `#gallery` 的 `link` 保留)
+- ✅ 所有「」引语逐条对照 `materials/03-聊天记录/wxid_ws8jc6m9fgug22_messages.json` 原文核对(2025-12-24 → 2026-12-19,26,046 条);未编造任何聊天/旅行/情绪/承诺;敏感时段(8/31、劳动纠纷、彩礼婚房等)一律未用
+- ✅ `quote` 原话「一望无际的大平原，可以看到夕阳最美的样子。」保留;`context` 重写为真实场景:2/13 先送她回兰考再回洛阳、傍晚「夕阳会不会很刺眼?」「不刺眼」「好美」、到家妈热了牛肉汤(未升华成爱情比喻)
+- ✅ `ogCopy.description` 同步主题;`ogCopy.title` / `chars` 不变;gallery 10 张、sealPhoto、rsvp、music、countdownCopy 原样保留
+- ✅ **午宴地点**(用户 2026-12-26 提供 `https://surl.amap.com/2mWrC1rQTew8`):高德短链 302 解析 → POI `B0K3RZ30KN` 礼豫东方宴宾客中心(704 青创园店),建设路与周山大道交叉口 704 青创园内 4 排 1 号(园内东北角);`invite.ts` 新增 `venue` 常量、TIME 仍 `pending: true`(中午 · 午宴,`timeNote`「具体时间确定后更新」),删 `venueNote` 占位;`app/invite/page.tsx` 在信息卡与倒计时之间新增「午宴地点 · LUNCH VENUE」卡(店名/地址 + 高德地图导航外链 `target="_blank" rel="noopener noreferrer"`,lucide `MapPin`);`details` 只保留 DATE / TIME 两项(用户指出地址重复后删掉 VENUE 行,页面 `details.length === 2` 自动切两列,整页礼豫东方宴宾客中心只出现 1 次)
+- ✅ `app/invite/page.tsx` 仅两处小改:封面加 `coverTitle` 行(名字下方 15/18px 宋体) + 午宴地点卡;组件结构 / 相册 / 灯箱 / RSVP / 倒计时 / 音乐 / 锚点未动
+- ✅ 事实修正:brief 写「你随后飞去看她」,聊天记录实为 **7/25 坐 G748 高铁**去北京(13:26 上车 → 18:59 到),7/27 的航班是去厦门出差 → 文案按聊天记录写「我坐 G748 去北京看她」
+
+**② 验证(2026-12-26,最终构建产物)**
+
+- ✅ `npm run lint` 0 错;`NEXT_PUBLIC_SITE_URL=https://myh960427-code.github.io npm run build` 成功;`out/invite-og.jpg` 85190B 生成正常
+- ✅ `.preview/invite-interact.mjs`:桌面 15/15、移动 15/15,console 0 问题(音乐 / 倒计时 / 相册灯箱 / RSVP / 锚点未破坏)
+- ✅ `.preview/invite-shot.mjs`:390 mobile 7 段 / 375 / 1440 desktop 10 段 / reduced-motion 全部正常;倒计时「距离婚礼还有 128 天」
+- ✅ 新增 `.preview/check-invite-copy.mjs`(本地 ignored):320 / 360 / 375 / 390 / 768 / 1440 全部 overflow 0;邀请辞 5 行在 360px+ 均单行(320px 后两行换行但无溢出)且 `leadHasDate:false`、`coverHasDate:false`、`coverHook:true`、`formalDot:true`;`venueDetailRow:false`、`venueNameCount:1`;时间线日期列无溢出;高德外链 href / target / rel / 文案正确;禁用套话命中 0;consoleErrors 0
+- ✅ `out/invite/index.html` 检查:`<title>黄茹茹 &amp; 马宇航 · 婚礼邀请函</title>`、meta description 新主题、og:image = `https://myh960427-code.github.io/invite-og.jpg`;旧文案 / 禁用套话 0 命中
+- ⚠️ 规避记录:`text-balance` 会拆中文词(如把「星期一」拆行),已撤回;`lead` 改为 ≤14 字短句保证整行显示;`lead` 与 formal 出现同一日期被用户指出后已去掉 `lead` 的日期行,并按用户最终文案定为 5 行;地址重复被用户指出后已删 `details` 的 VENUE 行(保留午宴地点卡);**本地预览曾因 `.preview/static-server.mjs` 返回 `Cache-Control: public, max-age=3600` 导致浏览器显示旧页面(用户以为没改)** → 已改为 `no-store`,改本地预览需强刷一次
+
+**③ 交付状态(2026-12-26)**
+
+- ⏳ **未提交 / 未推送 / 未部署**(待用户确认后再走:GitHub Pages `git add … && git push origin master`;Netlify `npm run deploy:netlify`——改邀请函/RSVP/OG 后必须同时部署 Netlify,否则线上页面与 RSVP 表单仍是旧文案)
+- 📌 仍待用户:婚礼具体开席时间(页面 TIME 项显示「中午 · 午宴」+「具体时间确定后更新」+ 待定标签)
+
+**④ 后续微调(2026-12-26 晚,仍未提交)**
+
+- ✅ **引言区夕阳短片背景**(用户提供当天自驾路上拍的 mp4,问「这个页面加上这个动图淡化下,会不会更贴合当时的情景」):本机 ffmpeg 转码 `public/photos/wedding/sunset-road.mp4`(320×568,30fps,H.264 Main yuv420p,4.23s,**109,891B**;`-an` 去音轨、`-map_metadata -1 -map_chapters -1` 去除源文件里的 GPS 定位元数据、`-movflags +faststart` 适合微信/iOS)+ 静帧海报 `sunset-road-poster.jpg`(1.2s 处,320×568,8,103B);`invite.ts` 的 `quote` 增 `video`/`poster` 字段;新增客户端组件 `src/components/invite/InviteSunsetBackdrop.tsx`:纯装饰 `aria-hidden`、`autoPlay muted loop playsInline preload="metadata"`、径向遮罩 `radial-gradient(ellipse 50% 50% at 50% 50%, #000 36%, transparent 100%)` 作用在画面盒本身、`opacity-40` + `bg-[#1c1814]/35` 蒙层保文字对比、手机 `object-cover` 铺满/桌面 `md:aspect-[320/568]` 居中不放大、`IntersectionObserver` 离开视口暂停解码/入屏再播、`prefers-reduced-motion` 只显静帧海报;`app/invite/page.tsx` 引言 section 加 `relative overflow-hidden` + `<InviteSunsetBackdrop />`,`Reveal` 加 `relative` 保证文字在上层;`.preview/static-server.mjs` MIME 补 `.mp4: video/mp4`
+- ✅ **故事区日期改易读阿拉伯数字**(用户:「正式的地方可以用原来的日期,但讲故事还是换成易读的」):story 文本改为 2022年10月1日 / 3月 / 7月22日 / 8月15日 / 10月7日 / 11月9日 / 2027年5月3日 / 从2022年10月1日认识(用户示例写「2026年10月1日」为笔误,按相识日 2022 年);正式邀请段「二〇二七年五月三日·星期一」、`invite.cnDate`、`ogCopy.chars`(分享卡)保持中文数字写法;`check-invite-copy.mjs` 增 `storyArabicDates`(缺失项=[])与 `storyCnDatesLeft`(应为 [])断言
+- ✅ **邀请辞标点最终版**(用户 2026-12-26 发「符号换一下」):`invitation.lead` 定为 ①「新郎马宇航，新娘黄茹茹」(无句号)②「我们在洛阳举行婚礼」③「从2022年10月1日相识」(无逗号)④「我们把日子，过成了「我们」。」(保留逗号与句号)⑤「想请你来，见证我们的好日子！」(全角逗号 + 感叹号);`check-invite-copy.mjs` 的 lead 正则同步更新,复测 360px+ 五行均单行、320px 无溢出
+- ✅ **午宴开席时间落位**(用户 2026-12-26「中午午宴的时间定在11:18分」):`invite.timeNote` 改「11:18 开席」;`details` 的 TIME 项 `{ key: "TIME 时间", title: "中午 · 午宴", sub: invite.timeNote }` 删去 `pending: true`(页面不再显示「待定」虚线标签);`check-invite-copy.mjs` 增 `timeCard` 与 `pendingTagLeft`(应为 [])断言;全部待定信息至此清零
+- ✅ 验证:lint 0 错、build 成功;`sunset-check.mjs`(本地 ignored):桌面/手机视频 `paused:false`、currentTime 前进并循环、滚回顶部 `paused:true`(离屏暂停)、reduced-motion 下 `hasVideo:false` 只渲染海报 `img`、console 0;`check-invite-copy` 320/360/375/390/768/1440 overflow 0、`sunsetVideo:{autoplay:true,muted:true,loop:true,playsInline:true,decorative:true}`、`formalDot:true`、`storyArabicDates` 缺失 []、`storyCnDatesLeft:[]`、`leadCount:5`、`venueNameCount:1`;`invite-interact` 桌面 15/15、移动 15/15 console 0;手机整页截图确认故事区与引言区版面
+- ⚠️ 踩坑:(h) 源视频带 GPS 定位元数据 + 音轨 → 入 `public/` 前必须 `-an -map_metadata -1 -map_chapters -1`;(i) 遮罩要作用在画面自己的盒子上(桌面 contain 窄条时若遮罩仍作用在整 section 上,窄条左右会出现硬边矩形)→ 桌面用 `md:aspect-[320/568]` 居中盒;(j) CDP `Page.captureScreenshot` 的 clip 用页面坐标,滚动后需加 `scrollY`
+
 ## 待办 / 可选增强
 
-- [ ] **婚礼邀请函 `/invite`(2026-12-20 已出预览;新郎姓名「马宇航」已补、文案已故事化改版)待用户补 2 项**(改 `src/data/invite.ts` 即可):① 婚礼时间(`invite.timeNote` + `details` 的 TIME 项改 title/sub 并删 `pending: true`);② 婚礼场地(`invite.venueNote` + VENUE 项同上)
+- [x] ~~婚礼邀请函 `/invite` 待补的婚礼具体开席时间~~(2026-12-26 落位:**午宴 11:18 开席**,`invite.timeNote` = 「11:18 开席」、TIME 项已去 `pending`;婚期 2027-05-03、午宴地点「礼豫东方宴宾客中心(704 青创园店)」+ 高德导航链接均已落位,页面已无「待定/待补」标签)
+- [ ] **待上线**:2026-12-26 全部改动(文案最终升级 + 午宴地点/时间 + 引言区夕阳短片 + 故事区阿拉伯数字日期 + 邀请辞标点)**尚未提交 / 推送 / 部署**,确认后推 master(`git add -A && git commit && git push origin master`)+ `npm run deploy:netlify`
 - [ ] 可选:邀请函 `invite.gallery` 增删照片/改配文;真机 iPhone 看 `http://192.168.0.103:3000/invite`(IP 以 dev 日志 Network 为准);部署后 OG 需 `NEXT_PUBLIC_SITE_URL`
 - [ ] 仍挂起:用户早先说「把图片一股脑丢给你自动选图/配文加到主站」被婚纱照邀请函需求取代,主站相册/Story 照片尚未落
 - [x] ~~按 Design System 统一改造全站视觉~~(2a 完成,2026-12-19)
